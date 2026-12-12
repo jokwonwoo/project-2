@@ -1,9 +1,8 @@
-// 섬강고등학교 2026 학술제 메인 앱 (TDS Mobile 스타일 + 외부 초청 강좌 분리)
+// 섬강고등학교 2026 학술제 메인 앱 (TDS v2: 더하기 4분할 홈 · 뒤로가기 네비 · 선택강좌 1~4 · 2열 카드 & 중앙 팝업)
 const STORAGE_KEYS = {
   USER: "sg_fest_user",
   PASSWORDS: "sg_fest_passwords",
   NOTICE: "sg_fest_notice",
-  SCHEDULE: "sg_fest_schedule",
   LECTURES: "sg_fest_lectures",
   TEAMS: "sg_fest_teams",
   SELECTIONS: "sg_fest_selections",
@@ -11,13 +10,19 @@ const STORAGE_KEYS = {
   GAS_URL: "sg_fest_gas_url"
 };
 
+const SLOTS_META = [
+  { key: "s1", num: 1, time: "09:00 ~ 09:25" },
+  { key: "s2", num: 2, time: "09:25 ~ 09:50" },
+  { key: "s3", num: 3, time: "10:00 ~ 10:25" },
+  { key: "s4", num: 4, time: "10:25 ~ 10:50" }
+];
+
 let state = {
   user: null,
   notice: "",
-  schedule: [],
-  lectures: [], // 외부 초청 강사 강좌 목록
-  teams: [],    // 학생 51개 발표팀 목록
-  selections: {}, // { "10101": { s1: "L01", s2: "L02", s3: "", s4: "" } }
+  lectures: [],
+  teams: [],
+  selections: {},
   qna: [],
   currentFloor: "1F",
   selectedRoom: null,
@@ -47,7 +52,6 @@ function showToast(msg) {
 function initApp() {
   state.gasUrl = localStorage.getItem(STORAGE_KEYS.GAS_URL) || DEFAULT_GAS_URL || "";
   state.notice = loadLocal(STORAGE_KEYS.NOTICE, "");
-  state.schedule = loadLocal(STORAGE_KEYS.SCHEDULE, INITIAL_SCHEDULE);
   state.lectures = loadLocal(STORAGE_KEYS.LECTURES, INITIAL_LECTURES);
   state.teams = loadLocal(STORAGE_KEYS.TEAMS, INITIAL_TEAMS);
   state.selections = loadLocal(STORAGE_KEYS.SELECTIONS, {});
@@ -65,6 +69,8 @@ function initApp() {
 function bindEvents() {
   document.getElementById("login-form").addEventListener("submit", handleLogin);
   document.getElementById("btn-logout").addEventListener("click", handleLogout);
+  document.getElementById("btn-back-home").addEventListener("click", goHome);
+  document.getElementById("btn-open-admin").addEventListener("click", () => openScreen("admin", "교사 관리자"));
 
   document.getElementById("btn-change-pw").addEventListener("click", () => {
     document.getElementById("pw-error").classList.add("hidden");
@@ -72,22 +78,20 @@ function bindEvents() {
     document.getElementById("pw-modal").classList.remove("hidden");
   });
   document.getElementById("btn-close-pw-modal").addEventListener("click", () => document.getElementById("pw-modal").classList.add("hidden"));
-  document.querySelector("#pw-modal .modal-backdrop").addEventListener("click", () => document.getElementById("pw-modal").classList.add("hidden"));
+  document.querySelector("#pw-modal .popup-backdrop").addEventListener("click", () => document.getElementById("pw-modal").classList.add("hidden"));
   document.getElementById("pw-change-form").addEventListener("submit", handlePasswordChange);
 
   document.getElementById("btn-close-notice").addEventListener("click", () => document.getElementById("notice-banner").classList.add("hidden"));
 
-  document.querySelectorAll(".nav-btn").forEach((btn) => btn.addEventListener("click", () => switchTab(btn.dataset.tab)));
-
-  document.getElementById("btn-toggle-prep").addEventListener("click", (e) => {
-    const body = document.getElementById("prep-schedule-body");
-    const hidden = body.classList.toggle("hidden");
-    e.currentTarget.setAttribute("aria-expanded", String(!hidden));
-  });
-
   document.getElementById("team-search").addEventListener("input", renderTeams);
   document.getElementById("btn-close-team-modal").addEventListener("click", closeTeamModal);
-  document.querySelector("#team-modal .modal-backdrop").addEventListener("click", closeTeamModal);
+  document.querySelector("#team-modal .popup-backdrop").addEventListener("click", closeTeamModal);
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      closeTeamModal();
+      document.getElementById("pw-modal").classList.add("hidden");
+    }
+  });
 
   document.querySelectorAll(".floor-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
@@ -195,13 +199,16 @@ function enterApp() {
   document.getElementById("login-screen").classList.add("hidden");
   document.getElementById("app-shell").classList.remove("hidden");
 
-  document.getElementById("user-badge").textContent = state.user.isAdmin ? "교사 관리자" : state.user.id;
-  document.getElementById("qna-author-preview").textContent = state.user.isAdmin ? "교사 관리자" : state.user.id;
+  const label = state.user.isAdmin ? "교사 관리자" : state.user.id;
+  document.getElementById("user-badge").textContent = label;
+  document.getElementById("sub-user-badge").textContent = label;
+  document.getElementById("qna-author-preview").textContent = label;
   document.getElementById("home-greeting").textContent = state.user.isAdmin
     ? "교사 관리자 모드로 접속했습니다."
     : `${state.user.id}님, 즐거운 학술제 되세요!`;
-  document.getElementById("nav-admin-btn").classList.toggle("hidden", !state.user.isAdmin);
+  document.getElementById("btn-open-admin").classList.toggle("hidden", !state.user.isAdmin);
 
+  goHome();
   renderAll();
   updateClockAndLive();
   if (state.gasUrl) syncFromGas(false);
@@ -210,22 +217,28 @@ function enterApp() {
   }
 }
 
-function switchTab(tabName) {
+function openScreen(tabName, title) {
   document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
-  document.querySelectorAll(".nav-btn").forEach((b) => b.classList.remove("active"));
   document.getElementById(`tab-${tabName}`).classList.add("active");
-  const navBtn = document.querySelector(`.nav-btn[data-tab="${tabName}"]`);
-  if (navBtn) navBtn.classList.add("active");
-  window.scrollTo({ top: 0, behavior: "smooth" });
+  document.getElementById("nav-home").classList.add("hidden");
+  document.getElementById("nav-sub").classList.remove("hidden");
+  document.getElementById("sub-nav-title").textContent = title || "홈";
+  window.scrollTo({ top: 0 });
   if (tabName === "map") renderMap();
+}
+
+function goHome() {
+  document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
+  document.getElementById("tab-home").classList.add("active");
+  document.getElementById("nav-sub").classList.add("hidden");
+  document.getElementById("nav-home").classList.remove("hidden");
+  window.scrollTo({ top: 0 });
 }
 
 function renderAll() {
   renderNotice();
   renderHomeLiveLectures();
   renderMyLectures();
-  renderSchedule();
-  renderPrepSchedule();
   renderTeams();
   renderMap();
   populateTeamSelects();
@@ -243,10 +256,7 @@ function updateClockAndLive() {
   document.getElementById("home-clock").textContent =
     `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
 
-  if (now.getSeconds() === 0) {
-    renderHomeLiveLectures();
-    renderSchedule();
-  }
+  if (now.getSeconds() === 0) renderHomeLiveLectures();
 }
 
 function timeToMinutes(hhmm) {
@@ -294,44 +304,44 @@ function renderHomeLiveLectures() {
     .join("");
 }
 
-// 내 오전 초청 강좌 (홈 & 일정 탭 공통)
+// 일정 탭: 선택한 강좌 1, 2, 3, 4 (4개 칸 고정)
 function renderMyLectures() {
-  const sel = state.selections[state.user.id];
-  const slots = [
-    { key: "s1", label: "1교시 (09:00~09:25)" },
-    { key: "s2", label: "2교시 (09:25~09:50)" },
-    { key: "s3", label: "3교시 (10:00~10:25)" },
-    { key: "s4", label: "4교시 (10:25~10:50)" }
-  ];
+  const sel = state.selections[state.user.id] || {};
+  const box = document.getElementById("my-sessions-list");
 
-  let html = "";
-  if (!sel || (!sel.s1 && !sel.s2 && !sel.s3 && !sel.s4)) {
-    html = `<div class="empty-box">수강한 강의가 없습니다.</div>`;
-  } else {
-    html = slots
-      .filter((s) => sel[s.key])
-      .map((slot) => {
-        const code = sel[slot.key];
-        const lec = state.lectures.find((l) => l.id === code);
-        if (!lec) {
-          return `<div class="lecture-card"><span class="tds-badge tds-badge-blue">${slot.label}</span><div class="lecture-title">${escapeHtml(code)}</div></div>`;
-        }
-        return `
-          <div class="lecture-card">
-            <div class="row-between">
-              <span class="tds-badge tds-badge-blue">${slot.label}</span>
-              <span class="tds-caption">📍 ${escapeHtml(lec.room || "장소 미정")}</span>
-            </div>
-            <div class="lecture-title">${escapeHtml(lec.title)}</div>
-            <div class="lecture-meta">강사: ${escapeHtml(lec.instructor || "외부 초청")}</div>
+  box.innerHTML = SLOTS_META.map((slot) => {
+    const code = sel[slot.key];
+    if (!code) {
+      return `
+        <article class="slot-card">
+          <div class="slot-head">
+            <span class="tds-badge tds-badge-blue">선택 강좌 ${slot.num}</span>
+            <span class="slot-time">${slot.time}</span>
           </div>
-        `;
-      })
-      .join("");
-  }
+          <div class="slot-empty">선택한 강좌가 없습니다.</div>
+        </article>
+      `;
+    }
+    const lec = state.lectures.find((l) => l.id === code);
+    const title = lec ? lec.title : code;
+    const room = lec ? (lec.room || "장소 추후 공지") : "장소 추후 공지";
+    const instructor = lec ? (lec.instructor || "외부 초청") : "";
+    const timeStr = (lec && lec.start && lec.end) ? `${lec.start} ~ ${lec.end}` : slot.time;
 
-  document.getElementById("home-my-lectures").innerHTML = html;
-  document.getElementById("my-sessions-list").innerHTML = html;
+    return `
+      <article class="slot-card is-filled">
+        <div class="slot-head">
+          <span class="tds-badge tds-badge-blue">선택 강좌 ${slot.num}</span>
+          <span class="slot-time">${escapeHtml(timeStr)}</span>
+        </div>
+        <div class="slot-title">${escapeHtml(title)}</div>
+        <div class="slot-meta">
+          <span class="slot-place">📍 ${escapeHtml(room)}</span>
+          ${instructor ? `<span>· ${escapeHtml(instructor)}</span>` : ""}
+        </div>
+      </article>
+    `;
+  }).join("");
 }
 
 function renderNotice() {
@@ -345,33 +355,21 @@ function renderNotice() {
   }
 }
 
-function renderSchedule() {
-  const list = document.getElementById("schedule-list");
-  const nowMin = getCurrentMinutes();
-  list.innerHTML = state.schedule
-    .map((item) => {
-      const isLive = nowMin >= timeToMinutes(item.start) && nowMin < timeToMinutes(item.end);
-      return `
-        <div class="sched-item ${isLive ? "is-live" : ""}">
-          <button class="sched-head" onclick="this.nextElementSibling.classList.toggle('hidden')">
-            <span class="sched-time">${item.start}~${item.end}</span>
-            <span class="sched-title">${escapeHtml(item.title)}</span>
-            ${isLive ? '<span class="tds-badge tds-badge-red">진행중</span>' : ""}
-          </button>
-          <div class="sched-body hidden">
-            <div class="sched-place">📍 ${escapeHtml(item.room || "추후 안내")}</div>
-            <div>${escapeHtml(item.detail || "")}</div>
-          </div>
-        </div>
-      `;
-    })
-    .join("");
+// 팀·계획서 2열 포스터 카드 그리드
+function fieldBadgeClass(field) {
+  const f = String(field || "");
+  if (f.includes("생명") || f.includes("환경") || f.includes("보건")) return "tds-badge-green";
+  if (f.includes("인공지능") || f.includes("공학") || f.includes("정보")) return "tds-badge-blue";
+  if (f.includes("화학") || f.includes("수학") || f.includes("물리")) return "tds-badge-purple";
+  if (f.includes("사회") || f.includes("교육") || f.includes("역사")) return "tds-badge-orange";
+  return "tds-badge-teal";
 }
 
-function renderPrepSchedule() {
-  document.getElementById("prep-schedule-body").innerHTML = PREP_SCHEDULE.map(
-    (p) => `<div class="prep-row"><div class="prep-date">${p.date} · ${escapeHtml(p.title)}</div><div>${escapeHtml(p.detail)}</div></div>`
-  ).join("");
+function titleSizeClass(name) {
+  const len = String(name || "").length;
+  if (len <= 8) return "size-lg";
+  if (len <= 18) return "size-md";
+  return "size-sm";
 }
 
 function renderTeams() {
@@ -383,45 +381,38 @@ function renderTeams() {
 
   document.getElementById("teams-count").textContent = `총 ${filtered.length}팀`;
   const list = document.getElementById("teams-list");
-  if (!filtered.length) { list.innerHTML = `<div class="empty-box">검색 결과가 없습니다.</div>`; return; }
+  if (!filtered.length) {
+    list.innerHTML = `<div class="empty-box" style="grid-column:1/-1;">검색 결과가 없습니다.</div>`;
+    return;
+  }
 
   list.innerHTML = filtered
     .map(
       (t) => `
-        <div class="team-card" onclick="openTeamModal('${t.id}')">
-          <div class="team-card-top">
-            <span class="tds-badge tds-badge-blue">${t.id}</span>
-            <span class="tds-badge tds-badge-gray">${escapeHtml(t.grade)}</span>
-            <span class="tds-badge tds-badge-green">${escapeHtml(t.field)}</span>
+        <article class="team-poster-card" onclick="openTeamModal('${t.id}')">
+          <div class="card-top">
+            <span class="tds-badge tds-badge-gray">${t.id}</span>
+            <span class="tds-badge ${fieldBadgeClass(t.field)}">${escapeHtml(t.field)}</span>
           </div>
-          <div class="team-name">${escapeHtml(t.name)}</div>
-          <div class="team-topic">${escapeHtml(t.topic)}</div>
-          <div class="team-meta">
-            <span>지도교사 ${escapeHtml(t.teacher)}</span>
-            <span>📍 ${escapeHtml(t.room || "추후 배정")}</span>
-            <span>학번 ${t.members.join(", ")}</span>
+          <div class="card-center">
+            <h2 class="card-title ${titleSizeClass(t.name)}">${escapeHtml(t.name)}</h2>
           </div>
-        </div>
+          <div class="card-bottom">${escapeHtml(t.grade)} · ${t.members.length}명</div>
+        </article>
       `
     )
     .join("");
 }
 
+// 팀 상세 중앙 팝업
 function openTeamModal(teamId) {
   const t = state.teams.find((x) => x.id === teamId);
   if (!t) return;
   document.getElementById("modal-team-no").textContent = t.id;
   document.getElementById("modal-team-grade").textContent = `${t.grade} · ${t.field}`;
 
-  const fileBtns = t.fileUrl
-    ? `<div class="btn-row mt-16">
-         <a href="${escapeAttr(t.fileUrl)}" target="_blank" rel="noopener" class="tds-btn tds-btn-primary tds-btn-sm">원본 계획서 열기</a>
-         <a href="${escapeAttr(t.fileUrl)}" download class="tds-btn tds-btn-weak tds-btn-sm">다운로드</a>
-       </div>`
-    : `<p class="tds-caption mt-12">※ 원본 계획서 파일은 취합 후 업로드될 예정입니다.</p>`;
-
   document.getElementById("modal-team-body").innerHTML = `
-    <h2 style="font-size:19px; font-weight:800; color:var(--grey-900);">${escapeHtml(t.name)}</h2>
+    <h2 style="font-size:19px; font-weight:800; color:var(--grey-900); line-height:1.35;">${escapeHtml(t.name)}</h2>
     <p class="tds-caption mt-8">지도교사 ${escapeHtml(t.teacher)} · 장소 <strong>${escapeHtml(t.room || "추후 배정")}</strong> · ${escapeHtml(t.session || "추후 배정")}</p>
     <p style="font-size:13px; color:var(--blue); font-weight:700; margin-top:4px;">팀원 학번: ${t.members.join(", ")}</p>
 
@@ -429,11 +420,16 @@ function openTeamModal(teamId) {
     <div class="plan-block"><h4>탐구 배경 및 목적</h4><p>${escapeHtml(t.bg || "계획서 내용 등록 대기 중입니다.")}</p></div>
     <div class="plan-block"><h4>탐구 방법</h4><p>${escapeHtml(t.method || "계획서 내용 등록 대기 중입니다.")}</p></div>
     <div class="plan-block"><h4>기대 효과 및 결과</h4><p>${escapeHtml(t.effect || "계획서 내용 등록 대기 중입니다.")}</p></div>
-    ${fileBtns}
-    <div class="btn-row mt-16">
-      <button class="tds-btn tds-btn-weak tds-btn-sm" onclick="goToTeamQna('${t.id}')">💬 이 팀 Q&amp;A 가기</button>
-    </div>
   `;
+
+  const footer = document.getElementById("modal-team-footer");
+  footer.innerHTML = t.fileUrl
+    ? `<a href="${escapeAttr(t.fileUrl)}" target="_blank" rel="noopener" class="tds-btn tds-btn-primary tds-btn-sm">원본 열기</a>
+       <button class="tds-btn tds-btn-weak tds-btn-sm" onclick="goToTeamQna('${t.id}')">💬 Q&amp;A</button>
+       <button class="tds-btn tds-btn-weak tds-btn-sm" onclick="closeTeamModal()">닫기</button>`
+    : `<button class="tds-btn tds-btn-primary tds-btn-sm" onclick="goToTeamQna('${t.id}')">💬 이 팀 Q&amp;A</button>
+       <button class="tds-btn tds-btn-weak tds-btn-sm" onclick="closeTeamModal()">닫기</button>`;
+
   document.getElementById("team-modal").classList.remove("hidden");
 }
 
@@ -441,7 +437,7 @@ function closeTeamModal() { document.getElementById("team-modal").classList.add(
 function goToTeamQna(teamId) {
   closeTeamModal();
   document.getElementById("qna-team-select").value = teamId;
-  switchTab("qna");
+  openScreen("qna", "학술제");
   renderQnaList();
 }
 
@@ -723,13 +719,11 @@ async function syncFromGas(notify) {
     const data = await res.json();
     if (data.ok) {
       if (typeof data.notice === "string") state.notice = data.notice;
-      if (Array.isArray(data.schedule) && data.schedule.length) state.schedule = data.schedule;
       if (Array.isArray(data.lectures)) state.lectures = data.lectures;
       if (Array.isArray(data.teams) && data.teams.length) state.teams = data.teams;
       if (data.mySelection) state.selections[state.user.id] = data.mySelection;
       if (Array.isArray(data.qna)) state.qna = data.qna;
       saveLocal(STORAGE_KEYS.NOTICE, state.notice);
-      saveLocal(STORAGE_KEYS.SCHEDULE, state.schedule);
       saveLocal(STORAGE_KEYS.LECTURES, state.lectures);
       saveLocal(STORAGE_KEYS.TEAMS, state.teams);
       saveLocal(STORAGE_KEYS.SELECTIONS, state.selections);

@@ -36,19 +36,31 @@
     </div>
   </div>
 
-  <!-- 메인 앱 셸 -->
+  <!-- 메인 앱 셸 (플로팅 탭 없음, 뒤로가기 네비게이션) -->
   <div id="app-shell" class="app-shell hidden">
-    <!-- 상단 바 -->
-    <header class="tds-navbar">
+    <!-- 홈 전용 상단 바 -->
+    <header id="nav-home" class="tds-navbar">
       <div class="tds-navbar-left">
         <span class="tds-logo-dot"></span>
         <span class="tds-navbar-title">섬강고 학술제</span>
       </div>
       <div class="tds-navbar-right">
         <span id="user-badge" class="tds-badge tds-badge-gray"></span>
+        <button id="btn-open-admin" class="tds-icon-btn btn-admin-pill hidden">관리자</button>
         <button id="btn-change-pw" class="tds-icon-btn" title="비밀번호 변경">비밀번호</button>
         <button id="btn-logout" class="tds-icon-btn" title="로그아웃">로그아웃</button>
       </div>
+    </header>
+
+    <!-- 서브 화면 전용 상단 바 (뒤로가기 → 홈) -->
+    <header id="nav-sub" class="tds-navbar hidden">
+      <button id="btn-back-home" class="back-btn" aria-label="홈으로 돌아가기">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M15 18l-6-6 6-6" />
+        </svg>
+        <span id="sub-nav-title">홈</span>
+      </button>
+      <span id="sub-user-badge" class="tds-badge tds-badge-gray"></span>
     </header>
 
     <!-- 공지 띠 -->
@@ -74,112 +86,95 @@
         <div class="tds-card">
           <div class="tds-list-header">
             <h2>지금 진행 중인 강좌</h2>
-            <span id="home-live-badge" class="tds-badge tds-badge-gray">대기중</span>
+            <span id="home-live-badge" class="tds-badge tds-badge-gray">진행 없음</span>
           </div>
           <div id="home-live-lectures"></div>
         </div>
 
-        <!-- 나의 오전 초청 강좌 -->
-        <div class="tds-card mt-16">
-          <div class="tds-list-header">
-            <h2>내가 신청한 초청 강좌</h2>
-            <button class="tds-text-btn" onclick="switchTab('schedule')">전체 일정 ›</button>
-          </div>
-          <div id="home-my-lectures"></div>
-        </div>
+        <!-- 더하기(+) 모양 4분할 바로가기 -->
+        <div class="plus-shortcut-card" aria-label="주요 메뉴 바로가기">
+          <button class="plus-tile" onclick="openScreen('schedule', '일정')">
+            <div class="tile-icon-box icon-blue">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="4" width="18" height="18" rx="4" />
+                <line x1="16" y1="2" x2="16" y2="6" />
+                <line x1="8" y1="2" x2="8" y2="6" />
+                <line x1="3" y1="10" x2="21" y2="10" />
+                <path d="M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01" stroke-width="2.6" />
+              </svg>
+            </div>
+            <span class="tile-label">일정</span>
+            <span class="tile-sub">내 선택 강좌</span>
+          </button>
 
-        <!-- 빠른 바로가기 (ListRow) -->
-        <div class="tds-card mt-16">
-          <div class="tds-list-header">
-            <h2>바로가기</h2>
-          </div>
-          <div class="tds-list">
-            <button class="tds-list-row" onclick="switchTab('schedule')">
-              <div class="tds-row-icon bg-blue">🗓</div>
-              <div class="tds-row-body">
-                <div class="tds-row-title">학술제 일정표</div>
-                <div class="tds-row-sub">당일 전체 시간표 및 진행 현황</div>
-              </div>
-              <span class="tds-chevron">›</span>
-            </button>
-            <button class="tds-list-row" onclick="switchTab('teams')">
-              <div class="tds-row-icon bg-green">📑</div>
-              <div class="tds-row-body">
-                <div class="tds-row-title">학생 발표팀 &amp; 계획서</div>
-                <div class="tds-row-sub">51개 탐구팀 검색 및 원본 계획서 열람</div>
-              </div>
-              <span class="tds-chevron">›</span>
-            </button>
-            <button class="tds-list-row" onclick="switchTab('map')">
-              <div class="tds-row-icon bg-amber">🗺</div>
-              <div class="tds-row-body">
-                <div class="tds-row-title">학교 지도</div>
-                <div class="tds-row-sub">B1 체육관 ~ 4F 층별 교실 안내</div>
-              </div>
-              <span class="tds-chevron">›</span>
-            </button>
-            <button class="tds-list-row" onclick="switchTab('qna')">
-              <div class="tds-row-icon bg-purple">💬</div>
-              <div class="tds-row-body">
-                <div class="tds-row-title">팀별 질의응답 (Q&amp;A)</div>
-                <div class="tds-row-sub">질문 남기기 · 팀 답변 확인</div>
-              </div>
-              <span class="tds-chevron">›</span>
-            </button>
-          </div>
+          <button class="plus-tile" onclick="openScreen('teams', '강좌')">
+            <div class="tile-icon-box icon-green">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+                <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+                <line x1="9" y1="8" x2="16" y2="8" />
+                <line x1="9" y1="12" x2="14" y2="12" />
+              </svg>
+            </div>
+            <span class="tile-label">강좌</span>
+            <span class="tile-sub">발표팀 · 계획서</span>
+          </button>
+
+          <button class="plus-tile" onclick="openScreen('map', '지도')">
+            <div class="tile-icon-box icon-orange">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21" />
+                <line x1="9" y1="3" x2="9" y2="18" />
+                <line x1="15" y1="6" x2="15" y2="21" />
+              </svg>
+            </div>
+            <span class="tile-label">지도</span>
+            <span class="tile-sub">B1 ~ 4F 평면도</span>
+          </button>
+
+          <button class="plus-tile" onclick="openScreen('qna', '학술제')">
+            <span id="qna-badge" class="tile-badge hidden">0</span>
+            <div class="tile-icon-box icon-purple">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                <line x1="8" y1="9" x2="16" y2="9" />
+                <line x1="8" y1="13" x2="13" y2="13" />
+              </svg>
+            </div>
+            <span class="tile-label">학술제</span>
+            <span class="tile-sub">팀별 Q&amp;A</span>
+          </button>
         </div>
       </section>
 
-      <!-- 1. 일정 탭 -->
+      <!-- 1. 일정 탭 (내가 선택한 강좌 1, 2, 3, 4만 표시) -->
       <section id="tab-schedule" class="tab-panel">
         <div class="tds-top compact-top">
-          <h1 class="tds-section-title">학술제 일정표</h1>
-          <p class="tds-caption">항목을 누르면 상세 내용이 펼쳐집니다</p>
+          <h1 class="tds-section-title">나의 선택 강좌</h1>
+          <p class="tds-caption">구글 스프레드시트 학번 연동</p>
         </div>
 
-        <!-- 내 오전 초청 강좌 요약 -->
-        <div class="tds-card">
-          <div class="tds-list-header">
-            <h2>나의 오전 초청 강좌</h2>
-            <span class="tds-badge tds-badge-blue">외부 초청</span>
-          </div>
-          <div id="my-sessions-list"></div>
-        </div>
-
-        <!-- 전체 당일 시간표 -->
-        <div class="tds-card mt-16">
-          <div class="tds-list-header">
-            <h2>전체 시간표</h2>
-            <span class="tds-caption">12월 24일 (목)</span>
-          </div>
-          <div id="schedule-list" class="tds-accordion-list"></div>
-        </div>
-
-        <!-- 준비 일정 (접기/열기) -->
-        <div class="tds-card mt-16">
-          <button id="btn-toggle-prep" class="tds-collapse-btn" aria-expanded="false">
-            <span>사전 준비 일정 (12/15 ~ 12/24)</span>
-            <span class="tds-chevron">▾</span>
-          </button>
-          <div id="prep-schedule-body" class="tds-collapse-body hidden"></div>
-        </div>
+        <div id="my-sessions-list" class="lecture-slots"></div>
       </section>
 
-      <!-- 2. 팀·계획서 탭 -->
+      <!-- 2. 팀·계획서 탭 (2열 카드 그리드 + 중앙 팝업) -->
       <section id="tab-teams" class="tab-panel">
-        <div class="tds-top compact-top">
-          <div class="row-between">
-            <h1 class="tds-section-title">학생 발표팀 &amp; 계획서</h1>
-            <span id="teams-count" class="tds-badge tds-badge-blue">총 51팀</span>
-          </div>
-          <p class="tds-caption">팀을 선택하면 계획서와 원본 파일을 볼 수 있어요</p>
+        <div class="teams-header-center">
+          <h1 class="tds-section-title">학생 발표팀 &amp; 계획서</h1>
+          <p class="tds-caption mt-4">카드를 누르면 팝업으로 팀 정보와 계획서가 열려요</p>
         </div>
 
-        <div class="tds-search-wrap">
+        <div class="tds-search-box">
+          <span class="search-icon">🔍</span>
           <input id="team-search" type="search" placeholder="팀명, 탐구 주제, 분야, 지도교사, 학번 검색" />
         </div>
 
-        <div id="teams-list" class="teams-stack"></div>
+        <div class="row-between count-row">
+          <span id="teams-count" class="tds-caption">총 51팀</span>
+          <span class="tds-caption">2열 카드형</span>
+        </div>
+
+        <div id="teams-list" class="teams-grid"></div>
       </section>
 
       <!-- 3. 학교 지도 탭 -->
@@ -322,62 +317,33 @@
         </div>
       </section>
     </main>
-
-    <!-- 플로팅 알약형 탭 바 (TDS 스타일) -->
-    <nav class="floating-tab-bar" role="navigation" aria-label="주요 메뉴">
-      <button class="nav-btn active" data-tab="home">
-        <span class="nav-icon">🏠</span>
-        <span class="nav-label">홈</span>
-      </button>
-      <button class="nav-btn" data-tab="schedule">
-        <span class="nav-icon">🗓</span>
-        <span class="nav-label">일정</span>
-      </button>
-      <button class="nav-btn" data-tab="teams">
-        <span class="nav-icon">📑</span>
-        <span class="nav-label">계획서</span>
-      </button>
-      <button class="nav-btn" data-tab="map">
-        <span class="nav-icon">🗺</span>
-        <span class="nav-label">지도</span>
-      </button>
-      <button class="nav-btn" data-tab="qna">
-        <span class="nav-icon">💬</span>
-        <span class="nav-label">Q&amp;A</span>
-        <span id="qna-badge" class="nav-badge hidden">0</span>
-      </button>
-      <button id="nav-admin-btn" class="nav-btn hidden" data-tab="admin">
-        <span class="nav-icon">⚙️</span>
-        <span class="nav-label">관리</span>
-      </button>
-    </nav>
   </div>
 
-  <!-- 팀 상세 모달 -->
-  <div id="team-modal" class="tds-modal hidden" role="dialog" aria-modal="true">
-    <div class="modal-backdrop"></div>
-    <div class="modal-sheet">
-      <div class="modal-handle"></div>
-      <div class="modal-header">
+  <!-- 팀 상세 중앙 팝업 (TDS Dialog) -->
+  <div id="team-modal" class="tds-popup-overlay hidden" role="dialog" aria-modal="true">
+    <div class="popup-backdrop"></div>
+    <div class="popup-card">
+      <div class="popup-header">
         <div class="row-gap">
           <span id="modal-team-no" class="tds-badge tds-badge-blue"></span>
           <span id="modal-team-grade" class="tds-badge tds-badge-gray"></span>
         </div>
-        <button id="btn-close-team-modal" class="tds-close-btn">✕</button>
+        <button id="btn-close-team-modal" class="tds-close-btn" aria-label="닫기">✕</button>
       </div>
-      <div id="modal-team-body" class="modal-body"></div>
+      <div id="modal-team-body" class="popup-body"></div>
+      <div id="modal-team-footer" class="popup-footer"></div>
     </div>
   </div>
 
-  <!-- 비밀번호 변경 모달 -->
-  <div id="pw-modal" class="tds-modal hidden" role="dialog" aria-modal="true">
-    <div class="modal-backdrop"></div>
-    <div class="modal-sheet modal-sheet-sm">
-      <div class="modal-header">
+  <!-- 비밀번호 변경 중앙 팝업 -->
+  <div id="pw-modal" class="tds-popup-overlay hidden" role="dialog" aria-modal="true">
+    <div class="popup-backdrop"></div>
+    <div class="popup-card popup-card-sm">
+      <div class="popup-header">
         <h3>비밀번호 변경</h3>
-        <button id="btn-close-pw-modal" class="tds-close-btn">✕</button>
+        <button id="btn-close-pw-modal" class="tds-close-btn" aria-label="닫기">✕</button>
       </div>
-      <form id="pw-change-form" class="modal-body">
+      <form id="pw-change-form" class="popup-body">
         <div class="tds-field">
           <label for="pw-current">현재 비밀번호</label>
           <input id="pw-current" type="password" required />
