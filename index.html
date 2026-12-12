@@ -7,304 +7,396 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <!-- 로그인 화면 -->
+  <!-- 로그인 화면 (TDS 스타일) -->
   <div id="login-screen" class="login-screen">
-    <div class="login-card">
-      <div class="login-badge">SEOMGANG HIGH SCHOOL</div>
-      <h1 class="login-title">2026 섬강고등학교 학술제</h1>
-      <p class="login-sub">2026년 12월 24일 (목) · 학번으로 로그인하세요</p>
+    <div class="login-wrap">
+      <div class="tds-top">
+        <span class="tds-badge tds-badge-blue">2026 섬강고등학교 학술제</span>
+        <h1 class="tds-top-title">학번으로<br />로그인해 주세요</h1>
+        <p class="tds-top-sub">초기 비밀번호는 학번과 동일합니다.</p>
+      </div>
 
       <form id="login-form" class="login-form">
-        <div class="field">
+        <div class="tds-field">
           <label for="login-id">학번</label>
           <input id="login-id" type="text" placeholder="예: 10101" autocomplete="username" required />
         </div>
-        <div class="field">
+        <div class="tds-field">
           <label for="login-pw">비밀번호</label>
-          <input id="login-pw" type="password" placeholder="초기 비밀번호는 학번과 동일합니다" autocomplete="current-password" required />
+          <input id="login-pw" type="password" placeholder="비밀번호 입력" autocomplete="current-password" required />
         </div>
-        <p id="login-error" class="error-msg hidden"></p>
-        <button type="submit" class="btn btn-primary btn-full">로그인</button>
+        <p id="login-error" class="tds-error hidden"></p>
+        <button type="submit" class="tds-btn tds-btn-primary tds-btn-lg tds-btn-full">로그인</button>
       </form>
 
-      <div class="login-help">
-        <p>• 1학년: 10101 ~ 11030 / 2학년: 20101 ~ 20930</p>
-        <p>• 비밀번호를 잊은 경우 담당 선생님께 초기화를 요청하세요.</p>
+      <div class="login-footnote">
+        <p>1학년 10101~11030 · 2학년 20101~20930</p>
+        <p>비밀번호를 잊은 경우 담당 선생님께 초기화를 요청하세요.</p>
       </div>
     </div>
   </div>
 
-  <!-- 메인 앱 화면 -->
+  <!-- 메인 앱 셸 -->
   <div id="app-shell" class="app-shell hidden">
-    <!-- 상단 헤더 -->
-    <header class="app-header">
-      <div class="header-left">
-        <span class="school-tag">섬강고</span>
-        <h1 class="header-title">2026 학술제</h1>
+    <!-- 상단 바 -->
+    <header class="tds-navbar">
+      <div class="tds-navbar-left">
+        <span class="tds-logo-dot"></span>
+        <span class="tds-navbar-title">섬강고 학술제</span>
       </div>
-      <div class="header-right">
-        <span id="user-badge" class="user-badge"></span>
-        <button id="btn-change-pw" class="icon-btn" title="비밀번호 변경">🔑</button>
-        <button id="btn-logout" class="icon-btn" title="로그아웃">로그아웃</button>
+      <div class="tds-navbar-right">
+        <span id="user-badge" class="tds-badge tds-badge-gray"></span>
+        <button id="btn-change-pw" class="tds-icon-btn" title="비밀번호 변경">비밀번호</button>
+        <button id="btn-logout" class="tds-icon-btn" title="로그아웃">로그아웃</button>
       </div>
     </header>
 
-    <!-- 공지 띠 (배너) -->
-    <div id="notice-banner" class="notice-banner hidden">
-      <div class="notice-inner">
-        <span class="notice-pill">공지</span>
-        <span id="notice-text" class="notice-text"></span>
+    <!-- 공지 띠 -->
+    <div id="notice-banner" class="tds-notice hidden">
+      <div class="tds-notice-inner">
+        <span class="tds-badge tds-badge-red">공지</span>
+        <span id="notice-text" class="tds-notice-text"></span>
       </div>
-      <button id="btn-close-notice" class="notice-close" aria-label="공지 닫기">✕</button>
+      <button id="btn-close-notice" class="tds-notice-close" aria-label="공지 닫기">✕</button>
     </div>
 
     <!-- 메인 컨텐츠 -->
     <main class="main-content">
-      <!-- 1. 일정 탭 -->
-      <section id="tab-schedule" class="tab-panel active">
-        <div class="section-header">
-          <h2>나의 학술제 시간표</h2>
-          <span class="date-chip">12월 24일 (목)</span>
+      <!-- 0. 메인 홈 화면 -->
+      <section id="tab-home" class="tab-panel active">
+        <div class="tds-top home-top">
+          <p id="home-date-str" class="tds-caption">2026년 12월 24일 (목)</p>
+          <div id="home-clock" class="home-clock">00:00:00</div>
+          <p id="home-greeting" class="tds-top-sub"></p>
         </div>
 
-        <!-- 개인 선택 세션 요약 -->
-        <div id="my-sessions-card" class="card my-sessions-card">
-          <div class="card-title-row">
-            <h3>오전 자유선택 세션 (내 수강 정보)</h3>
-            <span class="sub-hint">09:00 ~ 10:50</span>
+        <!-- 지금 진행 중인 강좌 (외부 초청 강사 강좌) -->
+        <div class="tds-card">
+          <div class="tds-list-header">
+            <h2>지금 진행 중인 강좌</h2>
+            <span id="home-live-badge" class="tds-badge tds-badge-gray">대기중</span>
           </div>
-          <div id="my-sessions-list" class="my-sessions-list"></div>
+          <div id="home-live-lectures"></div>
+        </div>
+
+        <!-- 나의 오전 초청 강좌 -->
+        <div class="tds-card mt-16">
+          <div class="tds-list-header">
+            <h2>내가 신청한 초청 강좌</h2>
+            <button class="tds-text-btn" onclick="switchTab('schedule')">전체 일정 ›</button>
+          </div>
+          <div id="home-my-lectures"></div>
+        </div>
+
+        <!-- 빠른 바로가기 (ListRow) -->
+        <div class="tds-card mt-16">
+          <div class="tds-list-header">
+            <h2>바로가기</h2>
+          </div>
+          <div class="tds-list">
+            <button class="tds-list-row" onclick="switchTab('schedule')">
+              <div class="tds-row-icon bg-blue">🗓</div>
+              <div class="tds-row-body">
+                <div class="tds-row-title">학술제 일정표</div>
+                <div class="tds-row-sub">당일 전체 시간표 및 진행 현황</div>
+              </div>
+              <span class="tds-chevron">›</span>
+            </button>
+            <button class="tds-list-row" onclick="switchTab('teams')">
+              <div class="tds-row-icon bg-green">📑</div>
+              <div class="tds-row-body">
+                <div class="tds-row-title">학생 발표팀 &amp; 계획서</div>
+                <div class="tds-row-sub">51개 탐구팀 검색 및 원본 계획서 열람</div>
+              </div>
+              <span class="tds-chevron">›</span>
+            </button>
+            <button class="tds-list-row" onclick="switchTab('map')">
+              <div class="tds-row-icon bg-amber">🗺</div>
+              <div class="tds-row-body">
+                <div class="tds-row-title">학교 지도</div>
+                <div class="tds-row-sub">B1 체육관 ~ 4F 층별 교실 안내</div>
+              </div>
+              <span class="tds-chevron">›</span>
+            </button>
+            <button class="tds-list-row" onclick="switchTab('qna')">
+              <div class="tds-row-icon bg-purple">💬</div>
+              <div class="tds-row-body">
+                <div class="tds-row-title">팀별 질의응답 (Q&amp;A)</div>
+                <div class="tds-row-sub">질문 남기기 · 팀 답변 확인</div>
+              </div>
+              <span class="tds-chevron">›</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 1. 일정 탭 -->
+      <section id="tab-schedule" class="tab-panel">
+        <div class="tds-top compact-top">
+          <h1 class="tds-section-title">학술제 일정표</h1>
+          <p class="tds-caption">항목을 누르면 상세 내용이 펼쳐집니다</p>
+        </div>
+
+        <!-- 내 오전 초청 강좌 요약 -->
+        <div class="tds-card">
+          <div class="tds-list-header">
+            <h2>나의 오전 초청 강좌</h2>
+            <span class="tds-badge tds-badge-blue">외부 초청</span>
+          </div>
+          <div id="my-sessions-list"></div>
         </div>
 
         <!-- 전체 당일 시간표 -->
-        <div class="section-header mt-lg">
-          <h2>전체 일정표</h2>
-          <span class="sub-hint">항목을 누르면 상세 내용이 펼쳐집니다</span>
+        <div class="tds-card mt-16">
+          <div class="tds-list-header">
+            <h2>전체 시간표</h2>
+            <span class="tds-caption">12월 24일 (목)</span>
+          </div>
+          <div id="schedule-list" class="tds-accordion-list"></div>
         </div>
-        <div id="schedule-list" class="accordion-list"></div>
 
         <!-- 준비 일정 (접기/열기) -->
-        <div class="card mt-lg">
-          <button id="btn-toggle-prep" class="collapse-toggle" aria-expanded="false">
-            <span>📅 학술제 사전 준비 일정 (12/14 ~ 12/24)</span>
-            <span class="chevron">▾</span>
+        <div class="tds-card mt-16">
+          <button id="btn-toggle-prep" class="tds-collapse-btn" aria-expanded="false">
+            <span>사전 준비 일정 (12/15 ~ 12/24)</span>
+            <span class="tds-chevron">▾</span>
           </button>
-          <div id="prep-schedule-body" class="collapse-body hidden"></div>
+          <div id="prep-schedule-body" class="tds-collapse-body hidden"></div>
         </div>
       </section>
 
       <!-- 2. 팀·계획서 탭 -->
       <section id="tab-teams" class="tab-panel">
-        <div class="section-header">
-          <h2>발표팀 &amp; 계획서</h2>
-          <span id="teams-count" class="count-chip">총 51팀</span>
+        <div class="tds-top compact-top">
+          <div class="row-between">
+            <h1 class="tds-section-title">학생 발표팀 &amp; 계획서</h1>
+            <span id="teams-count" class="tds-badge tds-badge-blue">총 51팀</span>
+          </div>
+          <p class="tds-caption">팀을 선택하면 계획서와 원본 파일을 볼 수 있어요</p>
         </div>
 
-        <div class="search-box">
-          <input id="team-search" type="search" placeholder="팀명, 탐구 주제, 분야, 지도교사, 학번 검색..." />
+        <div class="tds-search-wrap">
+          <input id="team-search" type="search" placeholder="팀명, 탐구 주제, 분야, 지도교사, 학번 검색" />
         </div>
 
-        <div id="teams-list" class="teams-grid"></div>
+        <div id="teams-list" class="teams-stack"></div>
       </section>
 
       <!-- 3. 학교 지도 탭 -->
       <section id="tab-map" class="tab-panel">
-        <div class="section-header">
-          <h2>학교 지도</h2>
-          <span class="sub-hint">교실을 누르면 활동 팀을 확인할 수 있습니다</span>
+        <div class="tds-top compact-top">
+          <h1 class="tds-section-title">학교 지도</h1>
+          <p class="tds-caption">교실을 누르면 초청 강좌 및 발표팀 정보를 확인할 수 있어요</p>
         </div>
 
-        <div class="floor-tabs" role="tablist">
-          <button class="floor-btn" data-floor="B1">B1 체육관</button>
+        <div class="tds-segment-tabs" role="tablist">
+          <button class="floor-btn" data-floor="B1">B1</button>
           <button class="floor-btn active" data-floor="1F">1F</button>
           <button class="floor-btn" data-floor="2F">2F</button>
-          <button class="floor-btn" data-floor="3F">3F (1학년)</button>
-          <button class="floor-btn" data-floor="4F">4F (2학년)</button>
+          <button class="floor-btn" data-floor="3F">3F</button>
+          <button class="floor-btn" data-floor="4F">4F</button>
         </div>
 
         <div class="map-legend">
-          <span><i class="dot dot-active"></i> 활동 배정 교실</span>
-          <span><i class="dot dot-selected"></i> 선택한 교실</span>
-          <span><i class="dot dot-util"></i> 편의·지원 공간</span>
+          <span><i class="dot dot-active"></i> 강좌·팀 배정</span>
+          <span><i class="dot dot-selected"></i> 선택됨</span>
+          <span><i class="dot dot-util"></i> 지원 공간</span>
         </div>
 
         <div id="map-viewport" class="map-viewport"></div>
 
-        <div id="map-room-detail" class="card mt-md">
-          <p class="empty-hint">지도에서 교실을 선택하면 해당 장소에서 진행되는 발표팀 및 프로그램이 표시됩니다.</p>
+        <div id="map-room-detail" class="tds-card mt-16">
+          <p class="empty-hint">지도에서 교실을 선택해 보세요.</p>
         </div>
       </section>
 
       <!-- 4. 질의응답 탭 -->
       <section id="tab-qna" class="tab-panel">
-        <div class="section-header">
-          <h2>팀별 질의응답 (Q&amp;A)</h2>
-          <span id="qna-my-team-hint" class="sub-hint"></span>
+        <div class="tds-top compact-top">
+          <div class="row-between">
+            <h1 class="tds-section-title">팀별 질의응답</h1>
+            <span id="qna-my-team-hint" class="tds-badge tds-badge-blue hidden"></span>
+          </div>
+          <p class="tds-caption">궁금한 팀을 선택해 질문과 댓글을 남겨 보세요</p>
         </div>
 
-        <div class="qna-selector-row">
-          <select id="qna-team-select" class="select-input"></select>
-        </div>
+        <select id="qna-team-select" class="tds-select"></select>
 
-        <!-- 질문 작성 폼 -->
-        <div class="card qna-compose-card">
-          <textarea id="qna-question-input" rows="3" placeholder="선택한 팀에게 궁금한 점을 질문해 보세요. (작성자 학번이 표시됩니다)"></textarea>
-          <div class="qna-compose-actions">
-            <span class="sub-hint">작성자: <strong id="qna-author-preview"></strong></span>
-            <button id="btn-submit-question" class="btn btn-primary btn-sm">질문 등록</button>
+        <div class="tds-card mt-12">
+          <textarea id="qna-question-input" class="tds-textarea" rows="3" placeholder="질문 내용을 입력해 주세요 (학번이 표시됩니다)"></textarea>
+          <div class="row-between mt-10">
+            <span class="tds-caption">작성자: <strong id="qna-author-preview"></strong></span>
+            <button id="btn-submit-question" class="tds-btn tds-btn-primary tds-btn-sm">질문 등록</button>
           </div>
         </div>
 
-        <div id="qna-list" class="qna-list"></div>
+        <div id="qna-list" class="qna-stack mt-16"></div>
       </section>
 
       <!-- 5. 교사 관리자 탭 (tjarkdrhrytk 전용) -->
       <section id="tab-admin" class="tab-panel">
-        <div class="section-header">
-          <h2>교사 관리자 패널</h2>
-          <span class="admin-chip">MASTER</span>
+        <div class="tds-top compact-top">
+          <div class="row-between">
+            <h1 class="tds-section-title">교사 관리자</h1>
+            <span class="tds-badge tds-badge-red">MASTER</span>
+          </div>
         </div>
 
         <!-- 공지 관리 -->
-        <div class="card admin-card">
-          <h3>📢 상단 공지 띠(배너) 관리</h3>
-          <input id="admin-notice-input" type="text" class="text-input" placeholder="공지 내용을 입력하세요 (비워 두면 배너 숨김)" />
-          <div class="btn-row mt-sm">
-            <button id="btn-save-notice" class="btn btn-primary btn-sm">공지 반영</button>
-            <button id="btn-clear-notice" class="btn btn-outline btn-sm">공지 내리기</button>
+        <div class="tds-card">
+          <div class="tds-list-header"><h2>상단 공지 띠 관리</h2></div>
+          <input id="admin-notice-input" type="text" class="tds-input" placeholder="공지 내용 입력 (비우면 숨김)" />
+          <div class="btn-row mt-10">
+            <button id="btn-save-notice" class="tds-btn tds-btn-primary tds-btn-sm">공지 반영</button>
+            <button id="btn-clear-notice" class="tds-btn tds-btn-weak tds-btn-sm">공지 내리기</button>
           </div>
+        </div>
+
+        <!-- 외부 초청 강좌 등록/수정 -->
+        <div class="tds-card mt-16">
+          <div class="tds-list-header"><h2>외부 초청 강좌 관리</h2></div>
+          <div class="form-grid">
+            <input id="admin-lec-id" type="text" class="tds-input" placeholder="강좌코드 (예: L01)" />
+            <input id="admin-lec-instructor" type="text" class="tds-input" placeholder="초청 강사명" />
+          </div>
+          <input id="admin-lec-title" type="text" class="tds-input mt-8" placeholder="강좌명 (예: AI 시대의 진로와 윤리)" />
+          <div class="form-grid mt-8">
+            <input id="admin-lec-start" type="text" class="tds-input" placeholder="시작시간 (예: 09:00)" />
+            <input id="admin-lec-end" type="text" class="tds-input" placeholder="종료시간 (예: 09:50)" />
+          </div>
+          <input id="admin-lec-room" type="text" class="tds-input mt-8" placeholder="장소 (예: 지음도서관, 1-1)" />
+          <textarea id="admin-lec-summary" rows="2" class="tds-textarea mt-8" placeholder="강좌 소개 및 내용"></textarea>
+          <button id="btn-admin-save-lecture" class="tds-btn tds-btn-primary tds-btn-sm mt-10">초청 강좌 저장</button>
+          <div id="admin-lecture-list" class="mt-12"></div>
+        </div>
+
+        <!-- 학생별 초청 강좌 수강 배정 -->
+        <div class="tds-card mt-16">
+          <div class="tds-list-header"><h2>학생별 오전 강좌 배정</h2></div>
+          <input id="admin-sel-id" type="text" class="tds-input" placeholder="학번 (예: 10101)" />
+          <div class="form-grid mt-8">
+            <input id="admin-sel-s1" type="text" class="tds-input" placeholder="1교시 강좌코드 (예: L01)" />
+            <input id="admin-sel-s2" type="text" class="tds-input" placeholder="2교시 강좌코드 (예: L02)" />
+          </div>
+          <div class="form-grid mt-8">
+            <input id="admin-sel-s3" type="text" class="tds-input" placeholder="3교시 강좌코드" />
+            <input id="admin-sel-s4" type="text" class="tds-input" placeholder="4교시 강좌코드" />
+          </div>
+          <button id="btn-admin-save-sel" class="tds-btn tds-btn-primary tds-btn-sm mt-10">수강 배정 저장</button>
         </div>
 
         <!-- 학생 비밀번호 초기화 -->
-        <div class="card admin-card">
-          <h3>🔑 학생 비밀번호 변경 / 초기화</h3>
-          <div class="form-row">
-            <input id="admin-reset-id" type="text" class="text-input" placeholder="학번 (예: 10101)" />
-            <input id="admin-reset-pw" type="text" class="text-input" placeholder="새 비밀번호 (비우면 학번으로 초기화)" />
+        <div class="tds-card mt-16">
+          <div class="tds-list-header"><h2>학생 비밀번호 변경 / 초기화</h2></div>
+          <div class="form-grid">
+            <input id="admin-reset-id" type="text" class="tds-input" placeholder="학번 (예: 10101)" />
+            <input id="admin-reset-pw" type="text" class="tds-input" placeholder="새 비밀번호 (비우면 학번)" />
           </div>
-          <button id="btn-admin-reset-pw" class="btn btn-primary btn-sm mt-sm">비밀번호 변경 적용</button>
+          <button id="btn-admin-reset-pw" class="tds-btn tds-btn-primary tds-btn-sm mt-10">비밀번호 변경</button>
         </div>
 
-        <!-- 팀 정보(장소·세션·계획서·원본URL) 수정 -->
-        <div class="card admin-card">
-          <h3>📋 팀 장소·세션·계획서 수정</h3>
-          <select id="admin-team-select" class="select-input"></select>
-          <div class="form-row mt-sm">
-            <input id="admin-team-room" type="text" class="text-input" placeholder="활동 장소 (예: 3F 1-1, 지음도서관)" />
-            <input id="admin-team-session" type="text" class="text-input" placeholder="세션 (예: 세션1, 세션2)" />
+        <!-- 학생 발표팀 정보 수정 -->
+        <div class="tds-card mt-16">
+          <div class="tds-list-header"><h2>학생 발표팀 장소·계획서 수정</h2></div>
+          <select id="admin-team-select" class="tds-select"></select>
+          <div class="form-grid mt-8">
+            <input id="admin-team-room" type="text" class="tds-input" placeholder="활동 장소 (예: 1-1)" />
+            <input id="admin-team-session" type="text" class="tds-input" placeholder="발표 시간/세션" />
           </div>
-          <textarea id="admin-team-bg" rows="2" class="text-input mt-sm" placeholder="계획서 - 탐구 배경 및 목적"></textarea>
-          <textarea id="admin-team-method" rows="2" class="text-input mt-sm" placeholder="계획서 - 탐구 방법"></textarea>
-          <textarea id="admin-team-effect" rows="2" class="text-input mt-sm" placeholder="계획서 - 기대 효과 및 결과"></textarea>
-          <input id="admin-team-file" type="url" class="text-input mt-sm" placeholder="원본 파일 URL (구글 드라이브 공유 링크 등)" />
-          <button id="btn-admin-save-team" class="btn btn-primary btn-sm mt-sm">팀 정보 저장</button>
+          <textarea id="admin-team-bg" rows="2" class="tds-textarea mt-8" placeholder="계획서 - 탐구 배경 및 목적"></textarea>
+          <textarea id="admin-team-method" rows="2" class="tds-textarea mt-8" placeholder="계획서 - 탐구 방법"></textarea>
+          <textarea id="admin-team-effect" rows="2" class="tds-textarea mt-8" placeholder="계획서 - 기대 효과 및 결과"></textarea>
+          <input id="admin-team-file" type="url" class="tds-input mt-8" placeholder="원본 파일 URL (구글 드라이브 링크)" />
+          <button id="btn-admin-save-team" class="tds-btn tds-btn-primary tds-btn-sm mt-10">팀 정보 저장</button>
         </div>
 
-        <!-- 학생별 오전 선택 배정 -->
-        <div class="card admin-card">
-          <h3>🎓 학생별 오전 선택 세션 배정</h3>
-          <input id="admin-sel-id" type="text" class="text-input" placeholder="학번 (예: 10101)" />
-          <div class="form-row mt-sm">
-            <input id="admin-sel-s1" type="text" class="text-input" placeholder="세션1 팀번호 (예: T01)" />
-            <input id="admin-sel-s2" type="text" class="text-input" placeholder="세션2 팀번호 (예: T02)" />
+        <!-- 구글 시트 동기화 -->
+        <div class="tds-card mt-16">
+          <div class="tds-list-header"><h2>구글 시트 실시간 동기화</h2></div>
+          <input id="admin-gas-url" type="url" class="tds-input" placeholder="Apps Script 웹 앱 URL" />
+          <div class="btn-row mt-10">
+            <button id="btn-save-gas-url" class="tds-btn tds-btn-primary tds-btn-sm">URL 저장</button>
+            <button id="btn-sync-now" class="tds-btn tds-btn-weak tds-btn-sm">지금 새로고침</button>
           </div>
-          <div class="form-row mt-sm">
-            <input id="admin-sel-s3" type="text" class="text-input" placeholder="세션3 팀번호 (예: T05)" />
-            <input id="admin-sel-s4" type="text" class="text-input" placeholder="세션4 팀번호 (예: T08)" />
-          </div>
-          <button id="btn-admin-save-sel" class="btn btn-primary btn-sm mt-sm">선택 정보 저장</button>
-        </div>
-
-        <!-- 구글 스프레드시트 Apps Script 연동 -->
-        <div class="card admin-card">
-          <h3>☁️ 구글 스프레드시트 실시간 연동</h3>
-          <p class="sub-hint">Apps Script 웹 앱 URL을 입력하면 600명 동시 접속 시트 실시간 동기화가 활성화됩니다.</p>
-          <input id="admin-gas-url" type="url" class="text-input mt-sm" placeholder="https://script.google.com/macros/s/.../exec" />
-          <div class="btn-row mt-sm">
-            <button id="btn-save-gas-url" class="btn btn-primary btn-sm">URL 저장 및 동기화</button>
-            <button id="btn-sync-now" class="btn btn-outline btn-sm">지금 새로고침</button>
-          </div>
-          <p id="sync-status" class="sub-hint mt-sm"></p>
+          <p id="sync-status" class="tds-caption mt-8"></p>
         </div>
       </section>
     </main>
 
-    <!-- 플로팅 현재/다음 일정 칩 (c안) -->
-    <button id="floating-now-btn" class="floating-now-btn" title="현재 진행 중인 일정으로 이동">
-      <span class="pulse-dot"></span>
-      <span id="floating-now-text">일정 확인</span>
-    </button>
-
-    <!-- 하단 고정 탭 내비게이션 (c안) -->
-    <nav class="bottom-nav" role="navigation">
-      <button class="nav-btn active" data-tab="schedule">
+    <!-- 플로팅 알약형 탭 바 (TDS 스타일) -->
+    <nav class="floating-tab-bar" role="navigation" aria-label="주요 메뉴">
+      <button class="nav-btn active" data-tab="home">
+        <span class="nav-icon">🏠</span>
+        <span class="nav-label">홈</span>
+      </button>
+      <button class="nav-btn" data-tab="schedule">
         <span class="nav-icon">🗓</span>
         <span class="nav-label">일정</span>
       </button>
       <button class="nav-btn" data-tab="teams">
         <span class="nav-icon">📑</span>
-        <span class="nav-label">팀·계획서</span>
+        <span class="nav-label">계획서</span>
       </button>
       <button class="nav-btn" data-tab="map">
         <span class="nav-icon">🗺</span>
-        <span class="nav-label">학교 지도</span>
+        <span class="nav-label">지도</span>
       </button>
       <button class="nav-btn" data-tab="qna">
         <span class="nav-icon">💬</span>
-        <span class="nav-label">질의응답</span>
+        <span class="nav-label">Q&amp;A</span>
         <span id="qna-badge" class="nav-badge hidden">0</span>
       </button>
       <button id="nav-admin-btn" class="nav-btn hidden" data-tab="admin">
         <span class="nav-icon">⚙️</span>
-        <span class="nav-label">관리자</span>
+        <span class="nav-label">관리</span>
       </button>
     </nav>
   </div>
 
-  <!-- 팀 상세/계획서 모달 -->
-  <div id="team-modal" class="modal hidden" role="dialog" aria-modal="true">
+  <!-- 팀 상세 모달 -->
+  <div id="team-modal" class="tds-modal hidden" role="dialog" aria-modal="true">
     <div class="modal-backdrop"></div>
     <div class="modal-sheet">
+      <div class="modal-handle"></div>
       <div class="modal-header">
-        <div>
-          <span id="modal-team-no" class="team-no-chip"></span>
-          <span id="modal-team-grade" class="grade-chip"></span>
+        <div class="row-gap">
+          <span id="modal-team-no" class="tds-badge tds-badge-blue"></span>
+          <span id="modal-team-grade" class="tds-badge tds-badge-gray"></span>
         </div>
-        <button id="btn-close-team-modal" class="icon-btn">✕</button>
+        <button id="btn-close-team-modal" class="tds-close-btn">✕</button>
       </div>
       <div id="modal-team-body" class="modal-body"></div>
     </div>
   </div>
 
   <!-- 비밀번호 변경 모달 -->
-  <div id="pw-modal" class="modal hidden" role="dialog" aria-modal="true">
+  <div id="pw-modal" class="tds-modal hidden" role="dialog" aria-modal="true">
     <div class="modal-backdrop"></div>
     <div class="modal-sheet modal-sheet-sm">
       <div class="modal-header">
         <h3>비밀번호 변경</h3>
-        <button id="btn-close-pw-modal" class="icon-btn">✕</button>
+        <button id="btn-close-pw-modal" class="tds-close-btn">✕</button>
       </div>
       <form id="pw-change-form" class="modal-body">
-        <div class="field">
+        <div class="tds-field">
           <label for="pw-current">현재 비밀번호</label>
           <input id="pw-current" type="password" required />
         </div>
-        <div class="field">
+        <div class="tds-field">
           <label for="pw-new">새 비밀번호 (4자 이상)</label>
           <input id="pw-new" type="password" minlength="4" required />
         </div>
-        <div class="field">
+        <div class="tds-field">
           <label for="pw-confirm">새 비밀번호 확인</label>
           <input id="pw-confirm" type="password" minlength="4" required />
         </div>
-        <p id="pw-error" class="error-msg hidden"></p>
-        <button type="submit" class="btn btn-primary btn-full mt-sm">변경하기</button>
+        <p id="pw-error" class="tds-error hidden"></p>
+        <button type="submit" class="tds-btn tds-btn-primary tds-btn-lg tds-btn-full mt-8">변경하기</button>
       </form>
     </div>
   </div>
 
-  <!-- 토스트 알림 -->
-  <div id="toast" class="toast hidden"></div>
+  <div id="toast" class="tds-toast hidden"></div>
 
   <script src="data.js"></script>
   <script src="maps.js"></script>

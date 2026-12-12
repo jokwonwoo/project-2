@@ -2,15 +2,18 @@
 const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbw3Yrnw8aFeA5fpg0y40FphqeaKV91M7Z0sLnLQdBcnZxc0ieEmetasKogtYLhIRSZzJA/exec";
 const ADMIN_ID = "tjarkdrhrytk";
 
+// 외부 초청 강사 강좌 목록 (학술제 학생 발표팀과 별개 — 관리자 패널 또는 시트 '강좌' 탭에서 추가/수정)
+const INITIAL_LECTURES = [];
+
 // 학술제 당일 시간표 (2026-12-24)
 const INITIAL_SCHEDULE = [
-  { id: 1, category: "준비", start: "08:40", end: "08:50", title: "발표자 발표 준비, 활동지 배부, 발표장소 확인", room: "각 반 / 발표장소", detail: "발표자는 발표 자료를 세팅하고, 전체 학생은 활동지 수령 및 본인 발표장소를 확인합니다." },
-  { id: 2, category: "이동", start: "08:50", end: "09:00", title: "자유선택 세션 장소 이동", room: "각 장소", detail: "사전 선택한 자유선택 세션 장소로 이동합니다." },
-  { id: 3, category: "자유선택 세션", start: "09:00", end: "09:25", title: "학술발표 자유선택 세션 1", room: "각 장소", detail: "출석체크 5분 · 발표 10분 · 질의응답 10분\n발표팀은 분야별로 장소를 나누어 발표를 진행합니다. 모든 학생은 사전 선택한 장소로 이동하여 2세션을 듣고 이동합니다." },
-  { id: 4, category: "자유선택 세션", start: "09:25", end: "09:50", title: "학술발표 자유선택 세션 2", room: "각 장소", detail: "출석체크 5분 · 발표 10분 · 질의응답 10분" },
-  { id: 5, category: "이동", start: "09:50", end: "10:00", title: "장소 이동", room: "각 장소", detail: "다음 자유선택 세션 장소로 이동합니다." },
-  { id: 6, category: "자유선택 세션", start: "10:00", end: "10:25", title: "학술발표 자유선택 세션 3", room: "각 장소", detail: "출석체크 5분 · 발표 10분 · 질의응답 10분" },
-  { id: 7, category: "자유선택 세션", start: "10:25", end: "10:50", title: "학술발표 자유선택 세션 4", room: "각 장소", detail: "출석체크 5분 · 발표 10분 · 질의응답 10분" },
+  { id: 1, category: "준비", start: "08:40", end: "08:50", title: "발표자 발표 준비, 활동지 배부, 발표장소 확인", room: "각 반 / 발표장소", detail: "발표자는 발표 자료를 세팅하고, 전체 학생은 활동지 수령 및 본인 장소를 확인합니다." },
+  { id: 2, category: "이동", start: "08:50", end: "09:00", title: "오전 선택 강좌 장소 이동", room: "각 장소", detail: "사전 신청한 외부 초청 강좌 장소로 이동합니다." },
+  { id: 3, category: "초청 강좌", start: "09:00", end: "09:25", title: "오전 자유선택 강좌 세션 1", room: "각 강좌 장소", detail: "출석체크 5분 · 강연 및 질의응답\n사전 신청한 외부 초청 강사의 강좌를 수강합니다." },
+  { id: 4, category: "초청 강좌", start: "09:25", end: "09:50", title: "오전 자유선택 강좌 세션 2", room: "각 강좌 장소", detail: "출석체크 5분 · 강연 및 질의응답" },
+  { id: 5, category: "이동", start: "09:50", end: "10:00", title: "장소 이동", room: "각 장소", detail: "다음 강좌 장소로 이동합니다." },
+  { id: 6, category: "초청 강좌", start: "10:00", end: "10:25", title: "오전 자유선택 강좌 세션 3", room: "각 강좌 장소", detail: "출석체크 5분 · 강연 및 질의응답" },
+  { id: 7, category: "초청 강좌", start: "10:25", end: "10:50", title: "오전 자유선택 강좌 세션 4", room: "각 강좌 장소", detail: "출석체크 5분 · 강연 및 질의응답" },
   { id: 8, category: "이동", start: "10:50", end: "11:00", title: "갤러리워크 이동", room: "교내 장소", detail: "포스터 갤러리 워크 장소로 이동합니다." },
   { id: 9, category: "갤러리워크", start: "11:00", end: "12:00", title: "포스터 갤러리 워크 활동", room: "교내 장소", detail: "포스터를 제출한 학생들은 포스터 앞에서 대기하며 관람 학생들에게 탐구 내용을 설명합니다." },
   { id: 10, category: "추수활동", start: "12:00", end: "12:30", title: "교실 추수활동", room: "각 반", detail: "각 반 교실에서 활동지 정리 및 추수활동을 진행합니다." },
@@ -23,13 +26,13 @@ const INITIAL_SCHEDULE = [
 // 학술제 준비 일정
 const PREP_SCHEDULE = [
   { date: "12월 15일 (화)", title: "발표팀 확정", detail: "교사 당 1~2팀 발표팀 확정, 나머지 학생은 포스터 제작(갤러리워크 참가). 확정된 발표팀 대표학생 채팅방 구성." },
-  { date: "12월 18일 (금)", title: "1차 리허설 & 자유선택 세션 택2 구글폼 배포", detail: "전체발표 팀 선발 리허설(캔바 프레젠테이션). 전체 학생 구글폼으로 2개 분야 선택(미답변 시 무작위 배정)." },
+  { date: "12월 18일 (금)", title: "1차 리허설 & 자유선택 강좌 신청 구글폼 배포", detail: "전체발표 팀 선발 리허설(캔바 프레젠테이션). 전체 학생 구글폼으로 2개 분야 선택(미답변 시 무작위 배정)." },
   { date: "12월 20일 (일)", title: "포스터 제출", detail: "캔바 포스터 A2 제작(탐구 배경-과정-결과 포함) 후 [PDF 인쇄] 다운로드하여 구글폼으로 제출." },
   { date: "12월 23일 (수)", title: "전체세션 발표팀 리허설", detail: "체육관 전체발표 선발팀 최종 리허설." },
-  { date: "12월 24일 (목)", title: "2026 섬강고등학교 학술제 당일", detail: "오전 자유선택 세션 → 갤러리워크 → 오후 전체발표 세션." }
+  { date: "12월 24일 (목)", title: "2026 섬강고등학교 학술제 당일", detail: "오전 외부 초청 강좌 → 갤러리워크 → 오후 전체발표 세션." }
 ];
 
-// 51개 발표팀 실제 데이터 (이름 제외, 학번만 표시)
+// 51개 학생 발표팀 실제 데이터 (이름 제외, 학번만 표시)
 const INITIAL_TEAMS = [
   { id: "T01", grade: "1학년", name: "에코 엔지니어 (Eco Engineers)", teacher: "고주영", topic: "친환경 소재를 활용한 단열 상자의 설계 및 성능평가 (스티로폼 상자 대체)", members: ["10402","10403","10414"], field: "공학, 환경", session: "추후 배정", room: "추후 배정", bg: "", method: "", effect: "", fileUrl: "" },
   { id: "T02", grade: "2학년", name: "sg 레인저", teacher: "고주영", topic: "학교 엘리베이터 사용환경 개선을 위한 권한 인증 기기 확대 설치 프로젝트", members: ["20117","20510","20525"], field: "공학(임베디드시스템)", session: "추후 배정", room: "추후 배정", bg: "", method: "", effect: "", fileUrl: "" },
