@@ -1,6 +1,5 @@
-// 섬강고등학교 2026 학술제 기본 데이터 (구글 시트 연동 전에도 즉시 동작)
-// Apps Script 웹 앱 URL을 배포한 뒤 아래 DEFAULT_GAS_URL에 넣거나 관리자 패널에서 입력하세요.
-const DEFAULT_GAS_URL = "";
+// 섬강고등학교 2026 학술제 기본 데이터 (구글 시트 실시간 연동)
+const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbw3Yrnw8aFeA5fpg0y40FphqeaKV91M7Z0sLnLQdBcnZxc0ieEmetasKogtYLhIRSZzJA/exec";
 const ADMIN_ID = "tjarkdrhrytk";
 
 // 학술제 당일 시간표 (2026-12-24)
