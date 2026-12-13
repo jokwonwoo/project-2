@@ -1,0 +1,100 @@
+/* Admin Master Button & Dashboard (v12) */
+.hero-clock {
+  padding: 4px 2px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.hero-clock-left { flex: 1; min-width: 0; }
+.admin-master-btn {
+  display: none;
+  flex-shrink: 0;
+  background: linear-gradient(135deg, #520E80 0%, #38055E 100%);
+  color: #FFFFFF;
+  border: none;
+  border-radius: 22px;
+  padding: 16px 20px;
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: -0.3px;
+  cursor: pointer;
+  box-shadow: 0 8px 18px rgba(68, 9, 112, 0.28);
+  transition: transform 0.14s ease, box-shadow 0.14s ease;
+  line-height: 1.2;
+  text-align: center;
+}
+.admin-master-btn.show { display: inline-flex; align-items: center; justify-content: center; }
+.admin-master-btn:active { transform: scale(0.95); box-shadow: 0 4px 10px rgba(68, 9, 112, 0.22); }
+
+.notice-banner {
+  display: none;
+  background: #F3E8FF;
+  color: #4C0B7A;
+  border: 1px solid #E2C6FF;
+  border-radius: 14px;
+  padding: 11px 14px;
+  margin-bottom: 14px;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.45;
+  align-items: center;
+  gap: 8px;
+}
+.notice-banner.show { display: flex; }
+
+.admin-hero {
+  background: linear-gradient(135deg, #4C0B7A 0%, #2E054E 100%);
+  color: #FFF;
+  border-radius: 20px;
+  padding: 18px 16px;
+  margin-bottom: 14px;
+}
+.admin-hero-title { font-size: 18px; font-weight: 800; letter-spacing: -0.4px; }
+.admin-hero-sub { font-size: 12px; opacity: 0.85; margin-top: 4px; line-height: 1.4; }
+.admin-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+.admin-stat { background: rgba(255,255,255,0.12); border-radius: 12px; padding: 10px 8px; text-align: center; }
+.admin-stat-num { font-size: 17px; font-weight: 800; }
+.admin-stat-lbl { font-size: 11px; opacity: 0.85; margin-top: 2px; }
+
+.admin-tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 12px; -webkit-overflow-scrolling: touch; }
+.admin-tabs::-webkit-scrollbar { display: none; }
+.admin-tab {
+  flex-shrink: 0; background: #FFF; color: #4E5968;
+  border: 1px solid #E5E8EB; border-radius: 999px;
+  padding: 8px 13px; font-size: 13px; font-weight: 700; cursor: pointer;
+}
+.admin-tab.active { background: #4C0B7A; color: #FFF; border-color: #4C0B7A; }
+.admin-panel { display: none; }
+.admin-panel.active { display: block; }
+
+.admin-field { margin-bottom: 10px; }
+.admin-label { display: block; font-size: 12px; font-weight: 700; color: #4E5968; margin-bottom: 5px; }
+.admin-input, .admin-textarea, .admin-select {
+  width: 100%; box-sizing: border-box;
+  border: 1px solid #D1D6DB; border-radius: 12px;
+  padding: 10px 12px; font-size: 14px; font-family: inherit;
+  background: #FFF; color: #191F28;
+}
+.admin-textarea { min-height: 76px; resize: vertical; }
+.admin-btn { background: #4C0B7A; color: #FFF; border: none; border-radius: 12px; padding: 11px 14px; font-size: 13px; font-weight: 700; cursor: pointer; }
+.admin-btn-full { width: 100%; }
+.admin-btn-sub { background: #F2F4F6; color: #333D4B; border: none; border-radius: 10px; padding: 7px 11px; font-size: 12px; font-weight: 700; cursor: pointer; }
+.admin-btn-danger { background: #FFEEF0; color: #E02424; border: none; border-radius: 10px; padding: 7px 11px; font-size: 12px; font-weight: 700; cursor: pointer; }
+.admin-row-card { background: #F9FAFB; border: 1px solid #E5E8EB; border-radius: 14px; padding: 12px; margin-bottom: 10px; }
+.admin-row-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+.admin-row-title { font-size: 14px; font-weight: 800; color: #191F28; }
+.admin-row-sub { font-size: 12px; color: #4E5968; line-height: 1.45; }
+.admin-row-actions { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+.admin-switch-row {
+  display: flex; align-items: center; justify-content: space-between;
+  background: #F9FAFB; border-radius: 12px; padding: 11px 12px; margin-bottom: 10px;
+  font-size: 13px; font-weight: 700;
+}
+.admin-toast {
+  position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(20px);
+  background: #191F28; color: #FFF; padding: 11px 18px; border-radius: 999px;
+  font-size: 13px; font-weight: 700; opacity: 0; pointer-events: none;
+  transition: all 0.22s ease; z-index: 9999; white-space: nowrap;
+}
+.admin-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }

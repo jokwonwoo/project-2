@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
 <title>섬강고등학교 2026 학술제</title>
 <link rel="stylesheet" href="styles-v11.css" />
+<link rel="stylesheet" href="styles-v12-admin.css?v=12" />
 </head>
 <body>
 <div id="loginScreen" class="login-screen">
@@ -32,34 +33,44 @@
 </div>
 
 <div id="appShell" class="app-shell hidden-el">
+  <!-- HOME TOPBAR -->
   <header id="homeTopbar" class="topbar">
     <div class="brand">
       <span class="brand-dot"></span>
       <span>섬강고 학술제</span>
     </div>
     <div class="topbar-actions">
-      <button id="acctBtn" class="top-pill active-id" style="cursor:default;"></button>
+      <button id="acctBtn" class="top-pill active-id" style="cursor:default;">20931</button>
       <button class="top-pill" onclick="openPwModal()">비밀번호</button>
       <button class="top-pill" onclick="handleLogout()">로그아웃</button>
     </div>
   </header>
 
+  <!-- SUB TOPBAR -->
   <header id="subTopbar" class="topbar" style="display:none;">
     <button class="sub-back" onclick="handleSubBack()">‹ <span id="subTitle">일정표</span></button>
-    <button id="subAcctBtn" class="top-pill active-id" style="cursor:default;"></button>
+    <button id="subAcctBtn" class="top-pill active-id" style="cursor:default;">20931</button>
   </header>
 
+  <!-- 1. HOME SCREEN -->
   <section id="screen-home" class="screen active">
+    <div id="noticeBanner" class="notice-banner">
+      <span>📢</span>
+      <span id="noticeBannerText"></span>
+    </div>
     <div class="hero-clock">
-      <div id="heroDate" class="hero-date">2026년 12월 24일 (목)</div>
-      <div id="heroTime" class="hero-time">00:00:00</div>
-      <div id="heroGreet" class="hero-greet"></div>
+      <div class="hero-clock-left">
+        <div id="heroDate" class="hero-date">2026년 12월 13일 (일)</div>
+        <div id="heroTime" class="hero-time">16:56:43</div>
+        <div id="heroGreet" class="hero-greet">20931님, 즐거운 학술제 되세요!</div>
+      </div>
+      <button id="adminMasterBtn" class="admin-master-btn" onclick="goScreen('admin')">관리자 기능</button>
     </div>
 
     <div class="card">
       <div class="card-head">
         <div class="card-title">내가 선택한 강좌</div>
-        <span id="homeCourseBadge" class="count-badge">미선택</span>
+        <span id="homeCourseBadge" class="count-badge">4개 선택</span>
       </div>
       <div id="homeCourseList"></div>
     </div>
@@ -99,6 +110,7 @@
     </div>
   </section>
 
+  <!-- 2. SCHEDULE SCREEN -->
   <section id="screen-schedule" class="screen">
     <div class="page-header">
       <div class="page-title">나의 선택 강좌</div>
@@ -107,6 +119,7 @@
     <div id="scheduleCourseList"></div>
   </section>
 
+  <!-- 3. TEAMS SCREEN -->
   <section id="screen-teams" class="screen">
     <div class="teams-header">
       <h1>학생 발표팀 &amp; 계획서</h1>
@@ -135,6 +148,7 @@
     <div id="teamGrid" class="team-grid"></div>
   </section>
 
+  <!-- 4. MAP SCREEN -->
   <section id="screen-map" class="screen">
     <div class="floor-tabs">
       <button class="floor-btn" data-floor="B1" onclick="selectFloor('B1')">B1</button>
@@ -155,6 +169,7 @@
     </div>
   </section>
 
+  <!-- 5. QNA SCREEN -->
   <section id="screen-qna" class="screen">
     <div class="page-header">
       <div class="page-title">강좌별 질의응답</div>
@@ -189,6 +204,7 @@
     </div>
   </section>
 
+  <!-- 6. ALL QNA SCREEN -->
   <section id="screen-qna-all" class="screen">
     <div class="all-qna-header">
       <h1>전체 질문</h1>
@@ -196,8 +212,89 @@
     </div>
     <div id="allQnaGrid" class="all-qna-grid"></div>
   </section>
-</div>
 
+  <!-- 7. ADMIN MASTER SCREEN -->
+  <section id="screen-admin" class="screen">
+    <div class="admin-hero">
+      <div class="admin-hero-title">🛡️ 교사 관리자 마스터 센터</div>
+      <div class="admin-hero-sub">공지·강좌·학생 배정·발표팀·Q&amp;A를 한곳에서 실시간으로 관리합니다.</div>
+      <div class="admin-stats">
+        <div class="admin-stat"><div id="statAccounts" class="admin-stat-num">571</div><div class="admin-stat-lbl">학생 계정</div></div>
+        <div class="admin-stat"><div id="statTeams" class="admin-stat-num">51</div><div class="admin-stat-lbl">발표팀</div></div>
+        <div class="admin-stat"><div id="statQnas" class="admin-stat-num">0</div><div class="admin-stat-lbl">등록 질문</div></div>
+      </div>
+    </div>
+
+    <div class="admin-tabs">
+      <button class="admin-tab active" onclick="switchAdminTab('notice', this)">📢 공지</button>
+      <button class="admin-tab" onclick="switchAdminTab('courses', this)">📚 강좌</button>
+      <button class="admin-tab" onclick="switchAdminTab('accounts', this)">👤 계정·배정</button>
+      <button class="admin-tab" onclick="switchAdminTab('teams', this)">📋 발표팀</button>
+      <button class="admin-tab" onclick="switchAdminTab('qna', this)">💬 Q&amp;A</button>
+    </div>
+
+    <div id="admin-panel-notice" class="admin-panel active">
+      <div class="card">
+        <div class="card-head"><div class="card-title">홈 상단 공지사항 관리</div></div>
+        <div class="admin-switch-row">
+          <span>홈 화면 공지 배너 표시</span>
+          <input type="checkbox" id="adminNoticeToggle" onchange="saveAdminNotice()" style="width:20px;height:20px;accent-color:#4C0B7A;" />
+        </div>
+        <div class="admin-field">
+          <label class="admin-label">공지 내용</label>
+          <textarea id="adminNoticeInput" class="admin-textarea" placeholder="예: 12월 24일 08:50까지 각 1교시 강좌 교실로 입실해 주세요!"></textarea>
+        </div>
+        <button class="admin-btn admin-btn-full" onclick="saveAdminNotice(true)">공지 저장 및 홈 화면 즉시 반영</button>
+      </div>
+    </div>
+
+    <div id="admin-panel-courses" class="admin-panel">
+      <div class="card">
+        <div class="card-head"><div class="card-title">외부 초청 강좌 추가</div></div>
+        <div class="admin-field"><label class="admin-label">강좌명</label><input id="newCourseName" class="admin-input" placeholder="예: AI 시대의 진로와 윤리" /></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <div class="admin-field"><label class="admin-label">장소(교실)</label><input id="newCoursePlace" class="admin-input" placeholder="예: 1F 지음도서관" /></div>
+          <div class="admin-field"><label class="admin-label">강사명</label><input id="newCourseTeacher" class="admin-input" placeholder="예: 홍길동 강사" /></div>
+        </div>
+        <div class="admin-field"><label class="admin-label">강좌 설명</label><input id="newCourseDesc" class="admin-input" placeholder="강좌 한 줄 소개" /></div>
+        <button class="admin-btn admin-btn-full" onclick="addMasterCourse()">+ 강좌 목록에 추가</button>
+      </div>
+      <div class="card">
+        <div class="card-head"><div class="card-title">등록된 강좌 목록</div><span id="adminCourseCount" class="count-badge">0개</span></div>
+        <div id="adminCourseList"></div>
+      </div>
+    </div>
+
+    <div id="admin-panel-accounts" class="admin-panel">
+      <div class="card">
+        <div class="card-head"><div class="card-title">학생 학번 검색 &amp; 강좌 배정 수정</div></div>
+        <div style="display:flex;gap:8px;margin-bottom:12px;">
+          <input id="adminAcctSearch" class="admin-input" placeholder="학번 입력 (예: 20931, 10524, 10101)" value="20931" />
+          <button class="admin-btn" style="flex-shrink:0;" onclick="searchAdminAccount()">조회</button>
+        </div>
+        <div id="adminAcctResult"></div>
+      </div>
+    </div>
+
+    <div id="admin-panel-teams" class="admin-panel">
+      <div class="card">
+        <div class="card-head"><div class="card-title">학생 발표팀 &amp; 계획서 관리</div><span id="adminTeamCount" class="count-badge">51팀</span></div>
+        <div class="admin-field"><input id="adminTeamSearch" class="admin-input" placeholder="팀명·학번·탐구분야 검색..." oninput="renderAdminTeams()" /></div>
+        <div id="adminTeamList"></div>
+      </div>
+    </div>
+
+    <div id="admin-panel-qna" class="admin-panel">
+      <div class="card">
+        <div class="card-head"><div class="card-title">전체 강좌 Q&amp;A 모니터링</div><span id="adminQnaCount" class="count-badge">0건</span></div>
+        <div id="adminQnaList"></div>
+      </div>
+    </div>
+  </section>
+</div>
+<div id="adminToast" class="admin-toast"></div>
+
+<!-- Radial Field Wheel Overlay -->
 <div id="fieldWheelOverlay" class="wheel-overlay" onclick="if(event.target===this) closeFieldWheel()">
   <div id="wheelStage" class="wheel-stage">
     <div class="wheel-ring-guide"></div>
@@ -207,14 +304,18 @@
     </div>
     <div id="wheelNodes"></div>
   </div>
-  <div class="wheel-guide-pill">손가락으로 돌려 탐색 · 큰 동그라미 터치로 선택</div>
+  <div class="wheel-guide-pill">
+    손가락으로 돌려 탐색 · 큰 동그라미 터치로 선택
+  </div>
   <button class="wheel-close-pill" onclick="closeFieldWheel()">닫기</button>
 </div>
 
+<!-- Center Modal -->
 <div id="modalBackdrop" class="modal-backdrop" onclick="if(event.target===this) closeModal()">
   <div class="modal" id="modalContent"></div>
 </div>
 
+<!-- Fullscreen Map Lightbox -->
 <div id="lightbox" class="lightbox">
   <div class="lightbox-top">
     <strong id="lightboxTitle">4F 학교 구조도</strong>
@@ -227,5 +328,6 @@
 
 <script src="teams-v11.js"></script>
 <script src="app-v11.js"></script>
+<script src="admin-v12.js?v=12"></script>
 </body>
 </html>
