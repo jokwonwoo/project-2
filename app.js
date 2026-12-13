@@ -1,4 +1,4 @@
-// 섬강고등학교 2026 학술제 메인 앱 (TDS v2: 더하기 4분할 홈 · 뒤로가기 네비 · 선택강좌 1~4 · 2열 카드 & 중앙 팝업)
+// 섬강고등학교 2026 학술제 메인 앱 (TDS v3: 홈 선택강좌 4개 · 20931 테스트 계정 · 실제 구조도 지도)
 const STORAGE_KEYS = {
   USER: "sg_fest_user",
   PASSWORDS: "sg_fest_passwords",
@@ -9,6 +9,17 @@ const STORAGE_KEYS = {
   QNA: "sg_fest_qna",
   GAS_URL: "sg_fest_gas_url"
 };
+
+const TEST_ACCOUNT_ID = "20931";
+
+const TEST_LECTURES_20931 = [
+  { id: "T1", title: "AI 시대의 진로와 윤리 (테스트)", start: "09:00", end: "09:25", room: "1F 지음도서관", instructor: "김민수 강사", summary: "생성형 AI가 바꾸는 미래 직업 세계와 청소년이 갖춰야 할 윤리적 기준을 사례 중심으로 살펴봅니다." },
+  { id: "T2", title: "양자 컴퓨터 쉽게 이해하기 (테스트)", start: "09:25", end: "09:50", room: "4F 계단형 강의실", instructor: "이섬강 연구원", summary: "큐비트와 중첩 원리를 고등학생 눈높이에 맞춰 직관적인 비유로 설명하는 특강입니다." },
+  { id: "T3", title: "도시 건축과 친환경 에너지 (테스트)", start: "10:00", end: "10:25", room: "2F 상상마당", instructor: "박건축 소장", summary: "제로에너지 빌딩의 실제 설계 사례와 친환경 건축 소재의 원리를 소개합니다." },
+  { id: "T4", title: "데이터로 읽는 현대 경제 (테스트)", start: "10:25", end: "10:50", room: "3F PBL실", instructor: "최경제 교수", summary: "일상 속 물가와 소비 데이터를 해석하며 합리적인 의사결정 방법을 배웁니다." }
+];
+
+const TEST_SELECTIONS_20931 = { s1: "T1", s2: "T2", s3: "T3", s4: "T4" };
 
 const SLOTS_META = [
   { key: "s1", num: 1, time: "09:00 ~ 09:25" },
@@ -25,12 +36,11 @@ let state = {
   selections: {},
   qna: [],
   currentFloor: "1F",
-  selectedRoom: null,
   gasUrl: ""
 };
 
 function isValidAccountId(id) {
-  if (id === ADMIN_ID) return true;
+  if (id === ADMIN_ID || id === TEST_ACCOUNT_ID) return true;
   if (!/^\d{5}$/.test(id)) return false;
   const g = Number(id[0]), c = Number(id.slice(1, 3)), n = Number(id.slice(3, 5));
   if (g === 1) return c >= 1 && c <= 10 && n >= 1 && n <= 30;
@@ -81,6 +91,15 @@ function bindEvents() {
   document.querySelector("#pw-modal .popup-backdrop").addEventListener("click", () => document.getElementById("pw-modal").classList.add("hidden"));
   document.getElementById("pw-change-form").addEventListener("submit", handlePasswordChange);
 
+  document.getElementById("btn-close-lec-modal").addEventListener("click", closeLectureModal);
+  document.getElementById("btn-confirm-lec-modal").addEventListener("click", closeLectureModal);
+  document.querySelector("#lecture-modal .popup-backdrop").addEventListener("click", closeLectureModal);
+
+  document.getElementById("btn-close-lightbox").addEventListener("click", closeMapLightbox);
+  document.getElementById("map-lightbox").addEventListener("click", (e) => {
+    if (e.target.id === "map-lightbox" || e.target.classList.contains("map-lightbox-body")) closeMapLightbox();
+  });
+
   document.getElementById("btn-close-notice").addEventListener("click", () => document.getElementById("notice-banner").classList.add("hidden"));
 
   document.getElementById("team-search").addEventListener("input", renderTeams);
@@ -89,6 +108,8 @@ function bindEvents() {
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
       closeTeamModal();
+      closeLectureModal();
+      closeMapLightbox();
       document.getElementById("pw-modal").classList.add("hidden");
     }
   });
@@ -98,7 +119,6 @@ function bindEvents() {
       document.querySelectorAll(".floor-btn").forEach((b) => b.classList.remove("active"));
       btn.classList.add("active");
       state.currentFloor = btn.dataset.floor;
-      state.selectedRoom = null;
       renderMap();
     });
   });
@@ -134,7 +154,7 @@ async function handleLogin(e) {
     return;
   }
 
-  if (state.gasUrl) {
+  if (state.gasUrl && id !== TEST_ACCOUNT_ID) {
     try {
       const res = await gasPost({ action: "login", id, pw });
       if (!res.ok) {
@@ -178,7 +198,7 @@ async function handlePasswordChange(e) {
     errEl.classList.remove("hidden");
     return;
   }
-  if (state.gasUrl) {
+  if (state.gasUrl && state.user.id !== TEST_ACCOUNT_ID) {
     const res = await gasPost({ action: "changePassword", id: state.user.id, currentPw: cur, newPw: next });
     if (!res.ok) { errEl.textContent = res.error || "변경 실패"; errEl.classList.remove("hidden"); return; }
   } else {
@@ -210,10 +230,10 @@ function enterApp() {
 
   goHome();
   renderAll();
-  updateClockAndLive();
+  updateClock();
   if (state.gasUrl) syncFromGas(false);
   if (!enterApp._timer) {
-    enterApp._timer = setInterval(updateClockAndLive, 1000);
+    enterApp._timer = setInterval(updateClock, 1000);
   }
 }
 
@@ -237,7 +257,7 @@ function goHome() {
 
 function renderAll() {
   renderNotice();
-  renderHomeLiveLectures();
+  renderHomeMyLectures();
   renderMyLectures();
   renderTeams();
   renderMap();
@@ -247,7 +267,7 @@ function renderAll() {
   if (state.user.isAdmin) renderAdminPanel();
 }
 
-function updateClockAndLive() {
+function updateClock() {
   const now = new Date();
   const days = ["일", "월", "화", "수", "목", "금", "토"];
   const pad = (n) => String(n).padStart(2, "0");
@@ -255,58 +275,77 @@ function updateClockAndLive() {
     `${now.getFullYear()}년 ${now.getMonth() + 1}월 ${now.getDate()}일 (${days[now.getDay()]})`;
   document.getElementById("home-clock").textContent =
     `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
-
-  if (now.getSeconds() === 0) renderHomeLiveLectures();
 }
 
-function timeToMinutes(hhmm) {
-  const [h, m] = String(hhmm || "00:00").split(":").map(Number);
-  return (h || 0) * 60 + (m || 0);
+// 현재 로그인한 학번의 선택 강좌 정보 조회 (20931로 로그인했을 때만 테스트 강좌 fallback 제공)
+function getEffectiveSelectionForCurrentUser() {
+  const uid = state.user ? state.user.id : "";
+  const stored = state.selections[uid] || {};
+  const hasAny = Boolean(stored.s1 || stored.s2 || stored.s3 || stored.s4);
+  if (hasAny) return stored;
+  if (uid === TEST_ACCOUNT_ID) return TEST_SELECTIONS_20931;
+  return {};
 }
 
-function getCurrentMinutes() {
-  const now = new Date();
-  return now.getHours() * 60 + now.getMinutes();
+function findLectureByCode(code) {
+  if (!code) return null;
+  const fromState = state.lectures.find((l) => l.id === code);
+  if (fromState) return fromState;
+  if (state.user && state.user.id === TEST_ACCOUNT_ID) {
+    return TEST_LECTURES_20931.find((l) => l.id === code) || null;
+  }
+  return null;
 }
 
-// 메인 홈: 현재 진행 중인 외부 초청 강좌
-function renderHomeLiveLectures() {
-  const box = document.getElementById("home-live-lectures");
-  const badge = document.getElementById("home-live-badge");
-  const nowMin = getCurrentMinutes();
+// 메인 홈: 내가 선택한 강좌 4개 (클릭 시 간략한 정보 팝업)
+function renderHomeMyLectures() {
+  const box = document.getElementById("home-my-lectures");
+  const badge = document.getElementById("home-my-badge");
+  const sel = getEffectiveSelectionForCurrentUser();
+  const filledCount = SLOTS_META.filter((s) => Boolean(sel[s.key])).length;
 
-  const liveList = state.lectures.filter(
-    (lec) => nowMin >= timeToMinutes(lec.start) && nowMin < timeToMinutes(lec.end)
-  );
-
-  if (!liveList.length) {
+  if (filledCount > 0) {
+    badge.className = "tds-badge tds-badge-blue";
+    badge.textContent = `${filledCount}개 선택`;
+  } else {
     badge.className = "tds-badge tds-badge-gray";
-    badge.textContent = "진행 없음";
-    box.innerHTML = `<div class="empty-box">현재 진행 중인 강좌가 없습니다.</div>`;
-    return;
+    badge.textContent = "미선택";
   }
 
-  badge.className = "tds-badge tds-badge-red";
-  badge.textContent = `진행중 ${liveList.length}`;
-  box.innerHTML = liveList
-    .map(
-      (l) => `
-        <div class="lecture-card is-live">
-          <div class="row-between">
-            <span class="tds-badge tds-badge-red">진행중</span>
-            <span class="tds-caption">${escapeHtml(l.start)} ~ ${escapeHtml(l.end)}</span>
+  box.innerHTML = SLOTS_META.map((slot) => {
+    const code = sel[slot.key];
+    if (!code) {
+      return `
+        <div class="home-slot-btn is-empty">
+          <div class="home-slot-top">
+            <span class="tds-badge tds-badge-gray">선택 강좌 ${slot.num}</span>
+            <span class="home-slot-time">${slot.time}</span>
           </div>
-          <div class="lecture-title">${escapeHtml(l.title)}</div>
-          <div class="lecture-meta">강사: ${escapeHtml(l.instructor || "외부 초청")} · 📍 ${escapeHtml(l.room || "장소 추후 공지")}</div>
+          <div class="home-slot-empty-text">선택한 강좌가 없습니다.</div>
         </div>
-      `
-    )
-    .join("");
+      `;
+    }
+    const lec = findLectureByCode(code);
+    const title = lec ? lec.title : code;
+    const room = lec ? (lec.room || "장소 추후 공지") : "장소 추후 공지";
+    const timeStr = (lec && lec.start && lec.end) ? `${lec.start} ~ ${lec.end}` : slot.time;
+
+    return `
+      <button type="button" class="home-slot-btn is-filled" onclick="openLectureModal(${slot.num}, '${escapeAttr(code)}')">
+        <div class="home-slot-top">
+          <span class="tds-badge tds-badge-blue">선택 강좌 ${slot.num}</span>
+          <span class="home-slot-time">${escapeHtml(timeStr)}</span>
+        </div>
+        <div class="home-slot-title">${escapeHtml(title)}</div>
+        <div class="home-slot-meta">📍 ${escapeHtml(room)} · 눌러서 상세 보기</div>
+      </button>
+    `;
+  }).join("");
 }
 
 // 일정 탭: 선택한 강좌 1, 2, 3, 4 (4개 칸 고정)
 function renderMyLectures() {
-  const sel = state.selections[state.user.id] || {};
+  const sel = getEffectiveSelectionForCurrentUser();
   const box = document.getElementById("my-sessions-list");
 
   box.innerHTML = SLOTS_META.map((slot) => {
@@ -322,14 +361,14 @@ function renderMyLectures() {
         </article>
       `;
     }
-    const lec = state.lectures.find((l) => l.id === code);
+    const lec = findLectureByCode(code);
     const title = lec ? lec.title : code;
     const room = lec ? (lec.room || "장소 추후 공지") : "장소 추후 공지";
     const instructor = lec ? (lec.instructor || "외부 초청") : "";
     const timeStr = (lec && lec.start && lec.end) ? `${lec.start} ~ ${lec.end}` : slot.time;
 
     return `
-      <article class="slot-card is-filled">
+      <article class="slot-card is-filled" onclick="openLectureModal(${slot.num}, '${escapeAttr(code)}')">
         <div class="slot-head">
           <span class="tds-badge tds-badge-blue">선택 강좌 ${slot.num}</span>
           <span class="slot-time">${escapeHtml(timeStr)}</span>
@@ -342,6 +381,35 @@ function renderMyLectures() {
       </article>
     `;
   }).join("");
+}
+
+function openLectureModal(slotNum, code) {
+  const lec = findLectureByCode(code);
+  const slot = SLOTS_META.find((s) => s.num === slotNum);
+  const title = lec ? lec.title : code;
+  const timeStr = (lec && lec.start && lec.end) ? `${lec.start} ~ ${lec.end}` : (slot ? slot.time : "");
+  const room = lec ? (lec.room || "장소 추후 공지") : "장소 추후 공지";
+  const instructor = lec ? (lec.instructor || "외부 초청 강사") : "외부 초청 강사";
+  const summary = lec && lec.summary ? lec.summary : "강좌 설명이 아직 등록되지 않았습니다.";
+
+  document.getElementById("modal-lec-slot").textContent = `선택 강좌 ${slotNum}`;
+  document.getElementById("modal-lec-body").innerHTML = `
+    <h2 style="font-size:19px; font-weight:800; color:var(--grey-900); line-height:1.35;">${escapeHtml(title)}</h2>
+    <div style="margin-top:10px; display:flex; flex-direction:column; gap:5px; font-size:13.5px; color:var(--grey-700);">
+      <div>🕒 <strong>시간:</strong> ${escapeHtml(timeStr)}</div>
+      <div>📍 <strong>장소:</strong> <span style="color:var(--blue); font-weight:700;">${escapeHtml(room)}</span></div>
+      <div>👤 <strong>강사:</strong> ${escapeHtml(instructor)}</div>
+    </div>
+    <div class="plan-block">
+      <h4>강좌 간략 설명</h4>
+      <p>${escapeHtml(summary)}</p>
+    </div>
+  `;
+  document.getElementById("lecture-modal").classList.remove("hidden");
+}
+
+function closeLectureModal() {
+  document.getElementById("lecture-modal").classList.add("hidden");
 }
 
 function renderNotice() {
@@ -441,50 +509,21 @@ function goToTeamQna(teamId) {
   renderQnaList();
 }
 
-// 지도
+// 지도 (교실 클릭 상호작용 없음, 실제 구조도 이미지 + 크게 보기)
 function renderMap() {
   const viewport = document.getElementById("map-viewport");
-  const activeRooms = new Set(["체육관"]);
-  state.teams.forEach((t) => { if (t.room && t.room !== "추후 배정") activeRooms.add(t.room.trim()); });
-  state.lectures.forEach((l) => { if (l.room) activeRooms.add(l.room.trim()); });
-
   viewport.innerHTML = "";
-  viewport.appendChild(
-    renderFloorSvg(state.currentFloor, activeRooms, state.selectedRoom, (roomId) => {
-      state.selectedRoom = roomId;
-      renderMap();
-      renderRoomDetail(roomId);
-    })
-  );
+  viewport.appendChild(renderFloorImageMap(state.currentFloor, openMapLightbox));
 }
 
-function renderRoomDetail(roomId) {
-  const box = document.getElementById("map-room-detail");
-  const matchedLectures = state.lectures.filter((l) => (l.room || "").includes(roomId));
-  const matchedTeams = state.teams.filter((t) => (t.room || "").includes(roomId));
+function openMapLightbox(src, title) {
+  document.getElementById("lightbox-title").textContent = title || "학교 지도";
+  document.getElementById("lightbox-img").src = src;
+  document.getElementById("map-lightbox").classList.remove("hidden");
+}
 
-  if (roomId === "체육관" && !matchedLectures.length && !matchedTeams.length) {
-    box.innerHTML = `<div class="tds-list-header"><h2>📍 B1 체육관</h2><span class="tds-badge tds-badge-blue">전체발표</span></div><p class="tds-caption">13:30 ~ 15:00 전체 학술 발표 세션(선발 4~5팀)이 진행됩니다.</p>`;
-    return;
-  }
-
-  if (!matchedLectures.length && !matchedTeams.length) {
-    box.innerHTML = `<div class="tds-list-header"><h2>📍 ${escapeHtml(roomId)}</h2></div><p class="empty-hint">배정된 강좌나 발표팀이 없습니다.</p>`;
-    return;
-  }
-
-  let html = `<div class="tds-list-header"><h2>📍 ${escapeHtml(roomId)}</h2></div>`;
-  if (matchedLectures.length) {
-    html += matchedLectures
-      .map((l) => `<div class="lecture-card"><span class="tds-badge tds-badge-blue">외부 초청 강좌 · ${escapeHtml(l.start)}~${escapeHtml(l.end)}</span><div class="lecture-title">${escapeHtml(l.title)}</div><div class="lecture-meta">강사: ${escapeHtml(l.instructor)}</div></div>`)
-      .join("");
-  }
-  if (matchedTeams.length) {
-    html += matchedTeams
-      .map((t) => `<div class="lecture-card mt-8" style="cursor:pointer;" onclick="openTeamModal('${t.id}')"><span class="tds-badge tds-badge-green">학생 발표팀 · ${t.id}</span><div class="lecture-title">${escapeHtml(t.name)}</div><div class="lecture-meta">${escapeHtml(t.topic)}</div></div>`)
-      .join("");
-  }
-  box.innerHTML = html;
+function closeMapLightbox() {
+  document.getElementById("map-lightbox").classList.add("hidden");
 }
 
 // Q&A
@@ -640,7 +679,7 @@ async function handleAdminSaveLecture() {
   const idx = state.lectures.findIndex((x) => x.id === lec.id);
   if (idx >= 0) state.lectures[idx] = lec; else state.lectures.push(lec);
   saveLocal(STORAGE_KEYS.LECTURES, state.lectures);
-  renderAdminLectures(); renderHomeLiveLectures(); renderMyLectures(); renderMap();
+  renderAdminLectures(); renderHomeMyLectures(); renderMyLectures();
   showToast(`${lec.id} 초청 강좌가 저장되었습니다.`);
   if (state.gasUrl) await gasPost({ action: "saveLecture", lecture: lec, adminId: state.user.id });
 }
@@ -685,7 +724,7 @@ async function handleAdminSaveTeam() {
   t.method = document.getElementById("admin-team-method").value.trim();
   t.effect = document.getElementById("admin-team-effect").value.trim();
   t.fileUrl = document.getElementById("admin-team-file").value.trim();
-  saveLocal(STORAGE_KEYS.TEAMS, state.teams); renderTeams(); renderMap();
+  saveLocal(STORAGE_KEYS.TEAMS, state.teams); renderTeams();
   showToast(`${t.id} 팀 정보가 저장되었습니다.`);
   if (state.gasUrl) await gasPost({ action: "updateTeam", team: t, adminId: state.user.id });
 }
@@ -699,7 +738,7 @@ async function handleAdminSaveSelection() {
     s3: document.getElementById("admin-sel-s3").value.trim().toUpperCase(),
     s4: document.getElementById("admin-sel-s4").value.trim().toUpperCase()
   };
-  state.selections[id] = sel; saveLocal(STORAGE_KEYS.SELECTIONS, state.selections); renderMyLectures();
+  state.selections[id] = sel; saveLocal(STORAGE_KEYS.SELECTIONS, state.selections); renderHomeMyLectures(); renderMyLectures();
   showToast(`${id} 수강 배정이 저장되었습니다.`);
   if (state.gasUrl) await gasPost({ action: "saveSelection", studentId: id, sel, adminId: state.user.id });
 }

@@ -82,13 +82,13 @@
           <p id="home-greeting" class="tds-top-sub"></p>
         </div>
 
-        <!-- 지금 진행 중인 강좌 (외부 초청 강사 강좌) -->
+        <!-- 내가 선택한 강좌 (학번 연동 4개) -->
         <div class="tds-card">
           <div class="tds-list-header">
-            <h2>지금 진행 중인 강좌</h2>
-            <span id="home-live-badge" class="tds-badge tds-badge-gray">진행 없음</span>
+            <h2>내가 선택한 강좌</h2>
+            <span id="home-my-badge" class="tds-badge tds-badge-gray">미선택</span>
           </div>
-          <div id="home-live-lectures"></div>
+          <div id="home-my-lectures" class="home-slot-list"></div>
         </div>
 
         <!-- 더하기(+) 모양 4분할 바로가기 -->
@@ -151,7 +151,7 @@
       <section id="tab-schedule" class="tab-panel">
         <div class="tds-top compact-top">
           <h1 class="tds-section-title">나의 선택 강좌</h1>
-          <p class="tds-caption">구글 스프레드시트 학번 연동</p>
+          <p class="tds-caption">구글 스프레드시트 학번 연동 · 누르면 상세 설명이 열려요</p>
         </div>
 
         <div id="my-sessions-list" class="lecture-slots"></div>
@@ -177,11 +177,11 @@
         <div id="teams-list" class="teams-grid"></div>
       </section>
 
-      <!-- 3. 학교 지도 탭 -->
+      <!-- 3. 학교 지도 탭 (층별 실제 구조도 이미지, 교실 클릭 상호작용 없음) -->
       <section id="tab-map" class="tab-panel">
         <div class="tds-top compact-top">
           <h1 class="tds-section-title">학교 지도</h1>
-          <p class="tds-caption">교실을 누르면 초청 강좌 및 발표팀 정보를 확인할 수 있어요</p>
+          <p class="tds-caption">층별 학교 구조도를 확인하고 터치해서 크게 볼 수 있어요</p>
         </div>
 
         <div class="tds-segment-tabs" role="tablist">
@@ -192,17 +192,7 @@
           <button class="floor-btn" data-floor="4F">4F</button>
         </div>
 
-        <div class="map-legend">
-          <span><i class="dot dot-active"></i> 강좌·팀 배정</span>
-          <span><i class="dot dot-selected"></i> 선택됨</span>
-          <span><i class="dot dot-util"></i> 지원 공간</span>
-        </div>
-
-        <div id="map-viewport" class="map-viewport"></div>
-
-        <div id="map-room-detail" class="tds-card mt-16">
-          <p class="empty-hint">지도에서 교실을 선택해 보세요.</p>
-        </div>
+        <div id="map-viewport" class="map-viewport mt-12"></div>
       </section>
 
       <!-- 4. 질의응답 탭 -->
@@ -319,6 +309,21 @@
     </main>
   </div>
 
+  <!-- 강좌 상세 중앙 팝업 (TDS Dialog) -->
+  <div id="lecture-modal" class="tds-popup-overlay hidden" role="dialog" aria-modal="true">
+    <div class="popup-backdrop"></div>
+    <div class="popup-card popup-card-sm">
+      <div class="popup-header">
+        <span id="modal-lec-slot" class="tds-badge tds-badge-blue">선택 강좌</span>
+        <button id="btn-close-lec-modal" class="tds-close-btn" aria-label="닫기">✕</button>
+      </div>
+      <div id="modal-lec-body" class="popup-body"></div>
+      <div class="popup-footer">
+        <button id="btn-confirm-lec-modal" class="tds-btn tds-btn-primary tds-btn-sm">확인</button>
+      </div>
+    </div>
+  </div>
+
   <!-- 팀 상세 중앙 팝업 (TDS Dialog) -->
   <div id="team-modal" class="tds-popup-overlay hidden" role="dialog" aria-modal="true">
     <div class="popup-backdrop"></div>
@@ -359,6 +364,17 @@
         <p id="pw-error" class="tds-error hidden"></p>
         <button type="submit" class="tds-btn tds-btn-primary tds-btn-lg tds-btn-full mt-8">변경하기</button>
       </form>
+    </div>
+  </div>
+
+  <!-- 지도 전체 화면 확대 라이트박스 -->
+  <div id="map-lightbox" class="map-lightbox hidden" role="dialog" aria-modal="true">
+    <div class="map-lightbox-bar">
+      <span id="lightbox-title" class="map-lightbox-title"></span>
+      <button id="btn-close-lightbox" class="map-lightbox-close" aria-label="닫기">✕ 닫기</button>
+    </div>
+    <div class="map-lightbox-body">
+      <img id="lightbox-img" src="" alt="확대 지도" />
     </div>
   </div>
 

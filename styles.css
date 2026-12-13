@@ -232,13 +232,38 @@ body {
   margin-top: 3px;
 }
 
+/* 홈 내 선택 강좌 4개 버튼 */
+.home-slot-list { display: flex; flex-direction: column; gap: 8px; }
+.home-slot-btn {
+  width: 100%;
+  text-align: left;
+  background: var(--grey-50);
+  border: 1px solid var(--grey-200);
+  border-radius: 15px;
+  padding: 13px 15px;
+  font-family: inherit;
+  cursor: pointer;
+  transition: transform 0.1s ease, background 0.14s ease, border-color 0.14s ease;
+}
+.home-slot-btn.is-filled {
+  background: var(--white);
+  border: 1.5px solid var(--grey-200);
+  border-left: 4px solid var(--blue);
+}
+.home-slot-btn.is-filled:active { transform: scale(0.98); background: var(--blue-weak); }
+.home-slot-btn.is-empty { cursor: default; }
+.home-slot-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 6px; }
+.home-slot-time { font-size: 12px; font-weight: 700; color: var(--grey-500); font-variant-numeric: tabular-nums; }
+.home-slot-title { font-size: 15px; font-weight: 800; color: var(--grey-900); line-height: 1.35; }
+.home-slot-meta { font-size: 12.5px; font-weight: 600; color: var(--blue); margin-top: 4px; }
+.home-slot-empty-text { font-size: 14px; font-weight: 600; color: var(--grey-400); }
+
 .lecture-card {
   background: var(--grey-100);
   border-radius: 14px;
   padding: 14px 16px;
 }
 .lecture-card + .lecture-card { margin-top: 10px; }
-.lecture-card.is-live { background: var(--blue-weak); border: 1.5px solid var(--blue); }
 .lecture-title { font-size: 15px; font-weight: 800; color: var(--grey-900); margin-top: 4px; }
 .lecture-meta { font-size: 13px; color: var(--grey-700); margin-top: 4px; }
 .empty-box { text-align: center; padding: 16px 8px 8px; color: var(--grey-500); font-size: 14px; font-weight: 600; }
@@ -331,7 +356,8 @@ body {
   padding: 18px 20px;
   border: 1px solid rgba(25, 31, 40, 0.04);
 }
-.slot-card.is-filled { border-left: 4px solid var(--blue); }
+.slot-card.is-filled { border-left: 4px solid var(--blue); cursor: pointer; transition: transform 0.1s ease; }
+.slot-card.is-filled:active { transform: scale(0.98); }
 .slot-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
 .slot-time { font-size: 13px; font-weight: 700; color: var(--grey-600); font-variant-numeric: tabular-nums; }
 .slot-empty { font-size: 15px; font-weight: 600; color: var(--grey-400); padding: 6px 0 2px; }
@@ -406,7 +432,7 @@ body {
 .card-title.size-sm { font-size: 12.5px; line-height: 1.4; }
 .card-bottom { font-size: 11px; font-weight: 600; color: var(--grey-500); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-/* 지도 */
+/* 지도 (실제 학교 구조도 이미지) */
 .tds-segment-tabs {
   display: flex;
   gap: 6px;
@@ -426,15 +452,86 @@ body {
   cursor: pointer;
 }
 .floor-btn.active { background: var(--white); color: var(--grey-900); box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08); }
-.map-legend { display: flex; gap: 14px; font-size: 12px; color: var(--grey-600); margin: 10px 4px; }
-.dot { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 4px; vertical-align: middle; }
-.dot-active { background: #dbeafe; border: 1.5px solid #3182f6; }
-.dot-selected { background: #1e3a5f; }
-.dot-util { background: #edf2f7; border: 1px solid #cbd5e1; }
-.map-viewport { background: var(--white); border-radius: 20px; padding: 12px; overflow-x: auto; }
-.map-viewport svg { width: 100%; height: auto; display: block; min-width: 320px; }
-.room-shape { cursor: pointer; }
-.room-label { pointer-events: none; font-family: inherit; font-weight: 700; text-anchor: middle; dominant-baseline: central; }
+.map-viewport { background: var(--white); border-radius: 22px; padding: 14px; }
+.map-img-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.map-img-title { font-size: 14px; font-weight: 800; color: var(--grey-800); flex: 1; }
+.map-zoom-btn {
+  background: var(--grey-100);
+  color: var(--grey-700);
+  border: none;
+  border-radius: 10px;
+  padding: 6px 10px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.map-img {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: 14px;
+  border: 1px solid var(--grey-200);
+  cursor: zoom-in;
+}
+.b1-gym-card {
+  text-align: center;
+  padding: 44px 20px;
+  background: var(--grey-50);
+  border-radius: 16px;
+  border: 1px solid var(--grey-200);
+}
+.b1-gym-icon { font-size: 44px; margin-bottom: 10px; }
+.b1-gym-title { font-size: 20px; font-weight: 800; color: var(--grey-900); }
+.b1-gym-sub { font-size: 13.5px; color: var(--grey-600); margin-top: 8px; line-height: 1.6; }
+
+/* 지도 전체 화면 라이트박스 */
+.map-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: rgba(17, 24, 39, 0.94);
+  display: flex;
+  flex-direction: column;
+}
+.map-lightbox-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 18px;
+  color: var(--white);
+}
+.map-lightbox-title { font-size: 15px; font-weight: 800; }
+.map-lightbox-close {
+  background: rgba(255, 255, 255, 0.16);
+  color: var(--white);
+  border: none;
+  border-radius: 10px;
+  padding: 7px 12px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.map-lightbox-body {
+  flex: 1;
+  overflow: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+}
+.map-lightbox-body img {
+  max-width: 100%;
+  max-height: 100%;
+  border-radius: 12px;
+  background: var(--white);
+}
 
 /* Q&A */
 .qna-stack { display: flex; flex-direction: column; gap: 10px; }
